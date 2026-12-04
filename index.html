@@ -30,7 +30,7 @@ footer{color:var(--soft);font-size:13px;margin-top:56px}
 <body>
 <main>
   <h1>Surya Chandrakasan</h1>
-  <p class="sub">CS at Cornell, previously AWS. I make big models run on small computers.</p>
+  <p class="sub">CS at Cornell, SDE intern at AWS this past summer. I make big models run on small computers.</p>
 
   <p>Right now I'm running a 26B-parameter language model on a Raspberry Pi 5 with 8 GB of RAM, on an operating system and inference engine I wrote from scratch in Rust. No Linux underneath. It matches llama.cpp token for token.</p>
   <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
@@ -41,6 +41,13 @@ footer{color:var(--soft);font-size:13px;margin-top:56px}
     <a href="https://x.com/suryabuild">X</a>
     <a href="resume.pdf">Resume</a>
   </p>
+
+  <h2>Experience</h2>
+  <ul class="items">
+    <li><span><b>Amazon Web Services</b>, SDE intern. Built an AI-agent-run validation platform (25+ endpoints, 31 test categories) that gates OS rollouts across 600+ edge sites, and a sandbox that reproduces hardware constraints like CPU pinning and NUMA, making fleet-wide deployments 40% faster.</span><span class="meta">summer 2026</span></li>
+    <li><span><b>Cornell</b>, ML systems research. Multi-GPU inference for generative diffusion models on NERSC Perlmutter.</span><span class="meta">now</span></li>
+    <li><span><b>Cornell Electric Vehicles</b>, perception. CUDA and TensorRT on a Jetson Orin, 60+ FPS within a 15 ms budget.</span><span class="meta">now</span></li>
+  </ul>
 
   <h2>pios</h2>
   <p>A bare-metal kernel and no_std inference engine for the Pi 5 that runs Inkling 2 Mini, a 26.4B looped mixture-of-experts model.</p>
@@ -62,11 +69,9 @@ footer{color:var(--soft);font-size:13px;margin-top:56px}
     <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span class="meta">merged</span></li>
   </ul>
 
-  <h2>Work</h2>
+  <h2>Other projects</h2>
   <ul class="items">
-    <li><span>AWS, SDE intern. Built a platform that validates software across 600+ edge sites before rollout.</span><span class="meta">2026</span></li>
-    <li><span>Cornell Electric Vehicles. Perception on a Jetson Orin with TensorRT, 60+ FPS at 15 ms.</span><span class="meta">team</span></li>
-    <li><span>Quadruped robot. Int8 depth estimation on a Pi 5 and Coral TPU at 30+ FPS.</span><span class="meta">personal</span></li>
+    <li><span>Quadruped robot. Int8 depth estimation on a Pi 5 and Coral TPU at 30+ FPS.</span></li>
   </ul>
 
   <footer>Ithaca, NY</footer>
