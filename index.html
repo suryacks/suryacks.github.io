@@ -4,269 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surya Chandrakasan</title>
-<meta name="description" content="Surya Chandrakasan — Cornell CS. I make large models run on small computers: a 26B LLM on a Raspberry Pi 5 on my own bare-metal kernel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="description" content="Surya Chandrakasan. Cornell CS, ex-AWS. I make big models run on small computers.">
 <style>
-/* VOICE work: a systems engineer's portfolio, read by founders and recruiters in 20 seconds
-   IDEA a printed circuit board: solder-mask green, white silkscreen lettering, gold pads for the numbers
-   PICTURE the memory budget: three model images drawn to scale against the Pi 5's 8 GB line
-   COLOUR mask green ground, silkscreen white ink, pad gold for results, raspberry for what doesn't fit
-   TYPE Space Grotesk 600 display + Inter text
-   LAYOUT laptop: name and pitch top-left, contact top-right, memory chart full width beneath; phone: stacked, chart inside the first screen */
-:root{color-scheme:dark;--bg:#0a3527;--deep:#072a1f;--panel:#0e4231;--line:#2a6b52;--ink:#f1f5ee;--soft:#b9d1c4;--gold:#e7b44c;--red:#ff4f7b}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
-a:hover{color:var(--gold)}
-a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(38px,6vw,64px)}
-h2{font-size:clamp(28px,3.6vw,40px);max-width:22ch}
-h3{font-size:21px}
-p{margin:0}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.board{background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,rgba(241,245,238,.07) 1px,transparent 1.4px);background-size:22px 22px}
-nav{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding-block:18px}
-nav .me{font-family:"Space Grotesk";font-weight:600;font-size:18px;text-decoration:none}
-nav ul{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--soft)}
-nav ul a{text-decoration:none}
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 56px;align-items:end;padding-top:clamp(20px,4vw,56px)}
-.hero p.lede{font-size:clamp(17px,1.6vw,19px);color:var(--soft);max-width:60ch;margin-top:18px}
-.hero p.lede b{color:var(--ink);font-weight:600}
-.facts{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px}
-.facts li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.facts span{color:var(--soft)}
-.facts a{white-space:nowrap}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--gold);text-decoration:none;font-weight:600;font-size:15px}
-.btn.solid{background:var(--gold);color:#1d1503}
-.btn.solid:hover{color:#1d1503;background:#f3c565}
-.chart{margin-top:clamp(32px,4vw,52px);background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,30px)}
-.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;margin-bottom:22px}
-.chart-head h3{font-size:clamp(19px,2vw,23px)}
-.chart-head p{color:var(--soft);font-size:14px}
-.rows{position:relative;display:grid;gap:18px;padding-top:26px}
-.ram{position:absolute;top:0;bottom:-6px;left:calc(var(--x)*1%);border-left:2px dashed var(--ink);z-index:1}
-.ram span{position:absolute;top:0;left:8px;font-size:13px;font-weight:600;white-space:nowrap}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 14px;align-items:center}
-.row .name{grid-column:1/-1;font-size:14.5px;color:var(--soft);position:relative;z-index:2;justify-self:start;background:var(--deep);padding-right:8px}
-.row .name b{color:var(--ink);font-weight:600}
-.track{height:30px;position:relative}
-.bar{height:100%;border-radius:3px;width:calc(var(--w)*1%);background:linear-gradient(90deg,var(--gold) 0 calc(var(--fit)*1%),var(--red) calc(var(--fit)*1%) 100%)}
-.bar.ok{background:var(--gold);box-shadow:0 0 0 3px rgba(231,180,76,.25)}
-.row .val{font-family:"Space Grotesk";font-weight:600;font-size:20px;white-space:nowrap;text-align:right}
-.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px;font-size:13.5px;color:var(--soft)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:7px;vertical-align:-1px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:18px}
-.stats div{background:var(--bg);padding:16px 18px}
-.stats b{display:block;font-family:"Space Grotesk";font-size:clamp(26px,3vw,34px);font-weight:600;color:var(--gold);line-height:1.1;white-space:nowrap}
-.stats span{font-size:14px;color:var(--soft)}
-.light{background:var(--ink);color:#0b2a1f}
-.light p,.light li{color:#2c4a3d}
-.light a{text-decoration-color:#0a7a52}
-.light a:hover{color:#0a7a52}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;margin-top:30px}
-.stack{display:grid;gap:8px;align-content:start}
-.layer{border:1.5px solid #0b2a1f;border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;align-items:baseline;background:#fff}
-.layer h4{margin:0;font:600 16px "Space Grotesk",sans-serif}
-.layer p{font-size:14.5px}
-.layer.mine{background:#e3efe7}
-.layer.hw{background:#0b2a1f;color:var(--ink)}
-.layer.hw p{color:var(--soft)}
-.notes{display:grid;gap:22px}
-.notes h3{font-size:19px;margin-bottom:6px}
-.notes p{font-size:15.5px}
-.passes{display:grid;gap:10px;margin-top:12px}
-.pass{display:grid;grid-template-columns:76px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px}
-.pass .t{height:14px;border-radius:2px;background:#0a7a52;width:calc(var(--w)*1%)}
-.pass b{text-align:right;font-variant-numeric:tabular-nums}
-.priv{margin-top:26px;font-size:14px}
-.work{display:grid;gap:0;margin-top:26px;border-top:1px solid var(--line)}
-.job{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr) 150px;gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--line);align-items:baseline}
-.job h3{font-size:20px}
-.job .where{font-size:14px;color:var(--soft);margin-top:4px}
-.job p{color:var(--soft);font-size:15.5px}
-.job .num{font-family:"Space Grotesk";font-weight:600;font-size:26px;color:var(--gold);text-align:right;line-height:1.15}
-.job .num small{display:block;font:500 13px Inter,sans-serif;color:var(--soft)}
-.prs{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
-.prs li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid #c9dbd0;font-size:15px}
-.prs .repo{font-weight:600;color:#0b2a1f}
-.prs .st{font-size:13px;font-weight:600;color:#0a7a52}
-.prs .st.open{color:#6a7f75}
-.prs a{grid-column:2}
-footer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px 64px;align-items:end}
-footer .links{display:grid;gap:10px;font-size:17px}
-footer .small{color:var(--soft);font-size:13.5px;margin-top:40px}
-@media(max-width:900px){.hero,.two,footer{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr) auto}.job p{grid-column:1/-1;grid-row:2}.prs{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.layer{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 70px}.row .val{font-size:17px}.ram span{font-size:12px}nav ul{gap:6px 16px}}
-@media(prefers-reduced-motion:no-preference){.bar{animation:grow .9s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{width:0}}}
+:root{--ink:#111;--soft:#666;--line:#e6e6e6;--link:#111}
+@media(prefers-color-scheme:dark){:root{--ink:#eaeaea;--soft:#9a9a9a;--line:#2a2a2a;--link:#eaeaea}body{background:#111}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:620px;margin:0 auto;padding:72px 24px 96px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:0 0 28px}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:48px 0 14px}
+p{margin:0 0 14px}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-color:currentColor}
+ul{list-style:none;margin:0;padding:0}
+.items li{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-top:1px solid var(--line)}
+.items li:last-child{border-bottom:1px solid var(--line)}
+.items .meta{color:var(--soft);white-space:nowrap;font-size:14px;padding-top:1px}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.num{font-variant-numeric:tabular-nums}
+footer{color:var(--soft);font-size:13px;margin-top:56px}
+@media(max-width:520px){main{padding-top:48px}.items li{flex-direction:column;gap:0}}
 </style>
 </head>
 <body>
-<header class="board band" style="padding-top:0">
-  <div class="wrap">
-    <nav>
-      <a class="me" href="#top">Surya Chandrakasan</a>
-      <ul>
-        <li><a href="#pios">pios</a></li>
-        <li><a href="#work">Work</a></li>
-        <li><a href="#oss">Open source</a></li>
-        <li><a href="resume.pdf">Resume</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-    <div class="hero" id="top">
-      <div>
-        <h1>I make big models run on small computers.</h1>
-        <p class="lede">I'm a Cornell CS + ORIE student. My latest project runs a <b>26-billion-parameter language model on a Raspberry Pi 5</b>, on an operating system and inference engine I wrote from scratch in Rust. No Linux underneath.</p>
-        <div class="btns">
-          <a class="btn solid" href="#pios">How it works</a>
-          <a class="btn" href="resume.pdf">Resume (PDF)</a>
-        </div>
-      </div>
-      <ul class="facts">
-        <li><span>Now</span>Cornell, class of 2028</li>
-        <li><span>Summer 2026</span>SDE intern, AWS</li>
-        <li><span>Looking for</span>Summer 2027 in inference, AI infra or robotics</li>
-        <li><span>Email</span><a href="mailto:surya.cks@gmail.com">surya.cks@gmail.com</a></li>
-      </ul>
-    </div>
+<main>
+  <h1>Surya Chandrakasan</h1>
+  <p class="sub">CS at Cornell, previously AWS. I make big models run on small computers.</p>
 
-    <figure class="chart" style="margin-inline:0" aria-label="Model size compared with the Raspberry Pi 5's 8 GB of RAM">
-      <div class="chart-head">
-        <h3>A 26B model squeezed into a board with 8 GB of RAM</h3>
-        <p>Inkling 2 Mini, size on disk, with perplexity on wikitext-2 (lower is better)</p>
-      </div>
-      <div class="rows" id="rows"></div>
-      <div class="legend"><span><i style="background:var(--gold)"></i>fits in RAM</span><span><i style="background:var(--red)"></i>doesn't fit</span><span>Dashed line: the Pi 5's 8 GB</span></div>
-    </figure>
+  <p>Right now I'm running a 26B-parameter language model on a Raspberry Pi 5 with 8 GB of RAM, on an operating system and inference engine I wrote from scratch in Rust. No Linux underneath. It matches llama.cpp token for token.</p>
+  <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
+  <p class="links">
+    <a href="mailto:surya.cks@gmail.com">Email</a>
+    <a href="https://github.com/suryacks">GitHub</a>
+    <a href="https://www.linkedin.com/in/suryacks">LinkedIn</a>
+    <a href="https://x.com/suryabuild">X</a>
+    <a href="resume.pdf">Resume</a>
+  </p>
 
-    <div class="stats">
-      <div><b>26.4B</b><span>parameters, 3.4B active per token</span></div>
-      <div><b>2.6 tok/s</b><span>decode on the Pi, up from 2.16</span></div>
-      <div><b>0</b><span>tokens different from llama.cpp</span></div>
-      <div><b>11.4 GB/s</b><span>of the Pi's memory bandwidth, the real limit</span></div>
-    </div>
-  </div>
-</header>
+  <h2>pios</h2>
+  <p>A bare-metal kernel and no_std inference engine for the Pi 5 that runs Inkling 2 Mini, a 26.4B looped mixture-of-experts model.</p>
+  <ul class="items">
+    <li><span>The original weights are 27.8 GB and the smallest public quant is 10.3 GB. I wrote a 2-bit codebook format that gets the whole model to 7.78 GB, so it fits in RAM.</span></li>
+    <li><span>Correct before fast: perplexity 8.4172 against llama.cpp's 8.4185, and identical greedy output.</span></li>
+    <li><span>Kernel: MMU, all four cores, SD driver with DMA, FAT32. Engine: GGUF loader, tokenizer, forward pass, int8 NEON kernels.</span></li>
+    <li><span>Decode is memory-bound, so the work is about bytes per token against the Pi's 11.4 GB/s.</span></li>
+  </ul>
+  <p style="margin-top:14px;color:var(--soft);font-size:14px">The repo is private for now. Happy to walk through it.</p>
 
-<section class="light band" id="pios">
-  <div class="wrap">
-    <h2>pios: everything between the silicon and the sentence</h2>
-    <div class="two">
-      <div class="stack" aria-label="The pios stack, top to bottom">
-        <div class="layer"><h4>Model image</h4><p>7.78 GB. A custom 2-bit codebook format (blocks of 128, imatrix-weighted) for the expert down-projections, because their 1152-wide rows don't fit the standard 256 blocks.</p></div>
-        <div class="layer mine"><h4>Engine</h4><p>A no_std Rust crate: GGUF reader, tokenizer, the full forward pass, batched prefill, and int8 NEON kernels using the SDOT instruction.</p></div>
-        <div class="layer mine"><h4>Kernel</h4><p>Bare-metal on the Cortex-A76: exception levels, MMU, all four cores via PSCI, UART console, SD driver with ADMA2 DMA, FAT32, and mapping the model above 4 GB.</p></div>
-        <div class="layer hw"><h4>Raspberry Pi 5</h4><p>4 × Cortex-A76 at 2.4 GHz, 8 GB LPDDR4X, an SD card. That's all.</p></div>
-      </div>
-      <div class="notes">
-        <div>
-          <h3>Correct first, then fast</h3>
-          <p>Before optimising anything, the engine had to match llama.cpp's greedy output token for token. Perplexity on wikitext-2 agrees to three decimals: 8.4172 against 8.4185.</p>
-        </div>
-        <div>
-          <h3>The model loops, and every pass counts</h3>
-          <p>Inkling runs its middle layers three times. I measured whether that could be cut to save bandwidth. It can't:</p>
-          <div class="passes" id="passes"></div>
-        </div>
-        <div>
-          <h3>Measure the board before blaming the code</h3>
-          <p>SD transfers kept failing at full speed. The cause was a 4.6 V supply throttling the CPU to 1 GHz. With proper power, reads went from 47 to 91 MB/s, and I reran every benchmark.</p>
-        </div>
-        <div>
-          <h3>3 µs, not 487 µs</h3>
-          <p>Waking worker threads through the OS cost 487 µs per matrix multiply. A spinning thread pool with the job on the caller's stack costs 3 µs.</p>
-        </div>
-      </div>
-    </div>
-    <p class="priv">The pios repository is private for now. I'm happy to walk through it or share access.</p>
-  </div>
-</section>
+  <h2>Open source</h2>
+  <ul class="items">
+    <li><a href="https://github.com/luminal-ai/luminal/pull/713">Luminal: fold CUDA reductions across warp lanes, up to 20x faster</a><span class="meta">merged</span></li>
+    <li><a href="https://github.com/luminal-ai/luminal/pull/718">Luminal: split outer-axis reductions across block slices</a><span class="meta">in review</span></li>
+    <li><a href="https://github.com/vllm-project/vllm/pull/71897">vLLM: keep Ergo whitespace before tool calls when streaming</a><span class="meta">in review</span></li>
+    <li><a href="https://github.com/sgl-project/sglang/pull/54607">SGLang: batch-invariant addmm with beta, alpha and broadcast bias</a><span class="meta">in review</span></li>
+    <li><a href="https://github.com/cactus-compute/cactus/pull/216">Cactus: read 1.5-bit codes at their own stride in the integer GEMV</a><span class="meta">in review</span></li>
+    <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span class="meta">merged</span></li>
+  </ul>
 
-<section class="board band" id="work">
-  <div class="wrap">
-    <h2>Other work</h2>
-    <div class="work">
-      <div class="job">
-        <div><h3>Edge validation platform</h3><div class="where">AWS, SDE intern, 2026</div></div>
-        <p>Built a platform that validates software across Amazon's edge sites before rollout.</p>
-        <div class="num">600+<small>edge sites covered</small></div>
-      </div>
-      <div class="job">
-        <div><h3>Autonomous vehicle perception</h3><div class="where">Cornell Electric Vehicles</div></div>
-        <p>Deployed the perception models on an NVIDIA Jetson Orin with TensorRT, fast enough for the car to react in time.</p>
-        <div class="num">60+ FPS<small>at 15 ms latency</small></div>
-      </div>
-      <div class="job">
-        <div><h3>Quadruped depth perception</h3><div class="where">Personal robot</div></div>
-        <p>Quantised MiDaS depth estimation to int8 and ran it on a Pi 5 with a Coral Edge TPU, onboard the robot.</p>
-        <div class="num">30+ FPS<small>on a Pi 5 + Coral</small></div>
-      </div>
-    </div>
-  </div>
-</section>
+  <h2>Work</h2>
+  <ul class="items">
+    <li><span>AWS, SDE intern. Built a platform that validates software across 600+ edge sites before rollout.</span><span class="meta">2026</span></li>
+    <li><span>Cornell Electric Vehicles. Perception on a Jetson Orin with TensorRT, 60+ FPS at 15 ms.</span><span class="meta">team</span></li>
+    <li><span>Quadruped robot. Int8 depth estimation on a Pi 5 and Coral TPU at 30+ FPS.</span><span class="meta">personal</span></li>
+  </ul>
 
-<section class="light band" id="oss">
-  <div class="wrap">
-    <h2>Open-source contributions to inference engines</h2>
-    <ul class="prs" id="prs"></ul>
-  </div>
-</section>
-
-<footer class="board band" id="contact">
-  <div class="wrap" style="display:contents">
-    <div>
-      <h2>Building something hard at the edge of hardware? I'd like to help.</h2>
-      <p style="color:var(--soft);margin-top:14px;max-width:52ch">I'm looking for a Summer 2027 internship in ML inference, AI infrastructure or robotics, and I'm open to taking a semester off for the right team.</p>
-    </div>
-    <div class="links">
-      <a href="mailto:surya.cks@gmail.com">surya.cks@gmail.com</a>
-      <a href="https://github.com/suryacks">github.com/suryacks</a>
-      <a href="https://www.linkedin.com/in/suryacks">linkedin.com/in/suryacks</a>
-      <a href="https://x.com/suryabuild">x.com/suryabuild</a>
-      <a href="resume.pdf">Resume (PDF)</a>
-    </div>
-  </div>
-</footer>
-<div class="board band" style="padding-top:0"><p class="wrap small" style="color:var(--soft);font-size:13.5px">© 2026 Surya Chandrakasan, Ithaca, NY</p></div>
-
-<script>
-{
-  const RAM = 8, MAX = 28;
-  const images = [
-    {name:"Original weights, Q8_0", note:"reference", gb:27.8, ppl:"8.42"},
-    {name:"Smallest public quant, IQ2_XXS", note:"", gb:10.3, ppl:"8.84"},
-    {name:"My pios image", note:"custom 2-bit format", gb:7.78, ppl:"9.66", mine:true}
-  ];
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  document.getElementById("rows").innerHTML =
-    `<div class="ram" style="--x:${RAM / MAX * 100}"><span>8 GB RAM</span></div>` +
-    images.map(m => `<div class="row">
-      <div class="name"><b>${esc(m.name)}</b>${m.note ? ", " + esc(m.note) : ""}, perplexity ${esc(m.ppl)}</div>
-      <div class="track"><div class="bar${m.gb <= RAM ? " ok" : ""}" style="--w:${m.gb / MAX * 100};--fit:${Math.min(100, RAM / m.gb * 100)}"></div></div>
-      <div class="val">${m.gb} GB</div></div>`).join("");
-
-  const passes = [{n:"1 pass", ppl:22.12}, {n:"2 passes", ppl:16.73}, {n:"3 passes", ppl:8.42}];
-  document.getElementById("passes").innerHTML = passes.map(p =>
-    `<div class="pass"><span>${p.n}</span><div><div class="t" style="--w:${p.ppl / 22.12 * 100}"></div></div><b>${p.ppl}</b></div>`).join("") +
-    `<p style="font-size:13.5px;margin-top:2px">Perplexity, lower is better.</p>`;
-
-  const prs = [
-    {repo:"Luminal", st:"merged", t:"Fold innermost-axis CUDA reductions across warp lanes", u:"https://github.com/luminal-ai/luminal/pull/713"},
-    {repo:"Luminal", st:"open", t:"Fold outer-axis CUDA reductions with few outputs across block slices", u:"https://github.com/luminal-ai/luminal/pull/718"},
-    {repo:"SGLang", st:"open", t:"Batch-invariant addmm: support beta, alpha and broadcast bias", u:"https://github.com/sgl-project/sglang/pull/54607"},
-    {repo:"Cactus", st:"open", t:"Read 1.5-bit CQ codes at their own stride in the integer GEMV", u:"https://github.com/cactus-compute/cactus/pull/216"},
-    {repo:"Cactus", st:"merged", t:"Refuse a 32-bit Python before handing it a 64-bit engine", u:"https://github.com/cactus-compute/cactus/pull/212"},
-    {repo:"OpenMind", st:"open", t:"Fix a use-after-free of extra TensorRT outputs in face recognition", u:"https://github.com/OpenMind/OM1-modules/pull/141"}
-  ];
-  document.getElementById("prs").innerHTML = prs.map(p =>
-    `<li><span><span class="repo">${esc(p.repo)}</span><br><span class="st ${p.st === "open" ? "open" : ""}">${p.st === "open" ? "In review" : "Merged"}</span></span><a href="${esc(p.u)}">${esc(p.t)}</a></li>`).join("");
-}
-</script>
+  <footer>Ithaca, NY</footer>
+</main>
 </body>
 </html>
