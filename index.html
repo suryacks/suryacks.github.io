@@ -23,7 +23,7 @@
   --surface:oklch(0.19 0.014 245);
   --fg:oklch(0.95 0.006 245);
   --muted:oklch(0.72 0.02 245);
-  --faint:oklch(0.48 0.02 245);
+  --faint:oklch(0.6 0.02 245);      /* 4.6:1 on bg */
   --border:oklch(0.27 0.016 245);
   --accent:oklch(0.76 0.12 232);     /* azure, outside the indigo band */
   --display:"General Sans",ui-sans-serif,sans-serif;
@@ -40,7 +40,9 @@ a:hover{text-decoration-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;cursor:grab;touch-action:pan-y}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity 1.2s var(--ease)}
+#scene.on{opacity:1}
+::selection{background:oklch(0.76 0.12 232 / .35);color:var(--fg)}
 #scene:active{cursor:grabbing}
 .veil{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(90deg, oklch(0.15 0.012 245 / .92) 0%, oklch(0.15 0.012 245 / .6) 36%, oklch(0.15 0.012 245 / 0) 58%)}
@@ -48,11 +50,12 @@ main{position:relative;z-index:1;pointer-events:none}
 main a, main form, main p, main h1, main h2, main h3, main table, main li{pointer-events:auto}
 
 .top{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;
-  padding:22px clamp(22px,6vw,96px);font-size:15px}
+  padding:22px clamp(22px,6vw,96px) 30px;font-size:15px;
+  background:linear-gradient(180deg, oklch(0.15 0.012 245 / .92) 0%, oklch(0.15 0.012 245 / .7) 55%, oklch(0.15 0.012 245 / 0) 100%)}
 .top .me{font:500 15px var(--display);text-decoration:none;opacity:0;transition:opacity .3s var(--ease)}
 .top .me.show{opacity:1}
 .top nav{display:flex;gap:26px}
-.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a{text-decoration:none;color:var(--muted);white-space:nowrap}
 .top nav a:hover,.top nav a[aria-current="true"]{color:var(--fg)}
 
 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
@@ -60,7 +63,7 @@ section{min-height:100vh;display:flex;flex-direction:column;justify-content:cent
 .hero{max-width:min(680px,54vw);justify-content:flex-end;padding-bottom:16vh}
 h1{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 28px;max-width:34em}
-h2{font:500 var(--t-1)/1 var(--body);color:var(--muted);margin:0 0 40px;padding-top:14px;border-top:1px solid var(--border);max-width:260px}
+h2{font:500 var(--t-1)/1 var(--body);color:var(--muted);margin:0 0 40px;padding-top:14px;border-top:1px solid var(--border);max-width:420px}
 h3{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 12px}
 .role{color:var(--muted);margin:0 0 26px}
 .role time{display:block;color:var(--faint);font-size:15px}
@@ -81,6 +84,8 @@ p{margin:0 0 16px;max-width:36em}
 .prs li:last-child{border-bottom:1px solid var(--border)}
 .prs span{color:var(--muted);font-size:14px;white-space:nowrap}
 
+.contact .mail{font:500 clamp(24px,6.4vw,40.3px)/1.1 var(--display);overflow-wrap:anywhere;letter-spacing:-.015em;display:inline-block;margin:0 0 20px;text-decoration-thickness:2px;text-underline-offset:8px}
+.contact p{color:var(--muted)}
 .caption{position:fixed;z-index:2;right:clamp(22px,4vw,56px);bottom:clamp(20px,4vh,40px);max-width:300px;text-align:right;
   font-size:var(--t-1);line-height:1.55;color:var(--muted);margin:0;transition:opacity .25s var(--ease)}
 .caption b{display:block;font-weight:500;color:var(--fg);font-size:14px}
@@ -90,9 +95,9 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
   section{max-width:none;min-height:auto;padding:22vh 22px 8vh}
   .hero{max-width:none;min-height:100svh;padding-top:0;padding-bottom:12vh}
   .veil{background:linear-gradient(180deg, oklch(0.15 0.012 245 / 0) 0%, oklch(0.15 0.012 245 / .15) 38%, oklch(0.15 0.012 245 / .85) 66%)}
-  .top{padding:16px 22px}
   .top .me{display:none}
-  .top nav{gap:18px;font-size:14px}
+  .top nav{gap:14px;font-size:14px}
+  .top{padding:14px 22px 26px}
   .caption{display:none}
   #scene{pointer-events:none}
   h2{margin-bottom:36px}
@@ -114,6 +119,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
     <a href="#work">Work</a>
     <a href="#projects">Projects</a>
     <a href="#oss">Open source</a>
+    <a href="#contact">Contact</a>
     <a href="resume.pdf">Resume</a>
   </nav>
 </header>
@@ -138,7 +144,8 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
     <p>An agent-run validation platform that gates OS rollouts across the edge fleet, and a sandbox that reproduces CPU pinning and NUMA constraints.</p>
     <table class="spec"><tbody>
       <tr><th>Edge sites covered</th><td>600+</td></tr>
-      <tr><th>Endpoints · test categories</th><td>25+ · 31</td></tr>
+      <tr><th>Endpoints</th><td>25+</td></tr>
+      <tr><th>Test categories</th><td>31</td></tr>
       <tr><th>Fleet deployment time</th><td>−40%</td></tr>
     </tbody></table>
   </section>
@@ -219,8 +226,19 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
       <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span>Merged</span></li>
     </ul>
   </section>
+  <section data-scene="0" id="contact" class="contact">
+    <h2>Contact</h2>
+    <a class="mail" href="mailto:surya.cks@gmail.com">surya.cks@gmail.com</a>
+    <p>Open to internships in ML inference and AI infrastructure for 2027.</p>
+    <p class="links">
+      <a href="https://github.com/suryacks">GitHub</a>
+      <a href="https://www.linkedin.com/in/suryacks">LinkedIn</a>
+      <a href="https://x.com/suryabuild">X</a>
+      <a href="resume.pdf">Resume</a>
+    </p>
+  </section>
 </main>
-<footer>Ithaca, NY · open to 2027 internships</footer>
+<footer>Ithaca, NY</footer>
 
 <p class="caption" id="caption" aria-live="polite"></p>
 
@@ -637,7 +655,7 @@ geo.setAttribute("aI", new THREE.BufferAttribute(bright, 1));
 geo.setAttribute("aS", new THREE.BufferAttribute(size, 1));
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { uSize: { value: 30 }, uPR: { value: renderer.getPixelRatio() } },
+  uniforms: { uSize: { value: narrow() ? 40 : 30 }, uPR: { value: renderer.getPixelRatio() } },
   vertexShader: `attribute float aI; attribute float aS; uniform float uSize; uniform float uPR; varying float vI;
     void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vI = aI;
       gl_PointSize = uSize * aS * uPR * (0.55 + min(aI,1.6)*0.35) / -mv.z; gl_Position = projectionMatrix * mv; }`,
@@ -741,6 +759,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.add("on")));
 </script>
 </body>
 </html>

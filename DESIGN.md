@@ -47,3 +47,6 @@ Passes: distinct display/body pairing, one accent, figures right-aligned in tabu
 - Keep it current: dates match the resume, stale items removed.
 - Shared links need a preview card: og:title, og:description, og:image (og.png, 1200x630).
 - Writing is the strongest differentiator; a short write-up per project (e.g. pios roofline profiling) would add the most.
+
+## Changelog
+- 2026-12-06: polish pass. faint raised to L 0.60 (4.6:1, was 3.0:1); contact screen closes the page and returns to the torus; section rules match the 420px figure tables; canvas fades in after its first frame; top bar gets a background fade so scrolled text never collides with nav; email scales with viewport on phones; larger points on phones.
