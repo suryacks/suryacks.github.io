@@ -50,3 +50,4 @@ Passes: distinct display/body pairing, one accent, figures right-aligned in tabu
 
 ## Changelog
 - 2026-12-06: polish pass. faint raised to L 0.60 (4.6:1, was 3.0:1); contact screen closes the page and returns to the torus; section rules match the 420px figure tables; canvas fades in after its first frame; top bar gets a background fade so scrolled text never collides with nav; email scales with viewport on phones; larger points on phones.
+- 2026-12-06: immersion pass. Scroll velocity spins the model and speeds its animation, then eases back; cursor tilts it (parallax); far points fade with depth; a sparse dust layer drifts around the scene; camera breathes out during morphs; section text staggers in once and spec numbers count up once. Reduced motion disables spin, tilt, breathing, stagger offsets and count-up.
