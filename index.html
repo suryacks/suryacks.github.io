@@ -5,81 +5,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surya Chandrakasan</title>
 <meta name="description" content="Surya Chandrakasan. Cornell CS, ex-AWS. I make big models run on small computers.">
-<meta name="theme-color" content="#000000">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B0E13">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
 <style>
+/* tokens: see DESIGN.md */
 :root{
-  --black:#000;
-  --white:#F2F4F8;
-  --soft:#8E97AA;
-  --faint:#4A5366;
-  --line:#1A2030;
-  --blue:#5B8CFF;
+  --bg:oklch(0.15 0.012 245);        /* blue-black, not #000 */
+  --surface:oklch(0.19 0.014 245);
+  --fg:oklch(0.95 0.006 245);
+  --muted:oklch(0.72 0.02 245);
+  --faint:oklch(0.48 0.02 245);
+  --border:oklch(0.27 0.016 245);
+  --accent:oklch(0.76 0.12 232);     /* azure, outside the indigo band */
+  --display:"General Sans",ui-sans-serif,sans-serif;
+  --body:"Switzer",ui-sans-serif,sans-serif;
+  /* type scale 1.333 on 17px */
+  --t-1:13px; --t0:17px; --t1:22.7px; --t2:30.2px; --t3:40.3px; --t4:clamp(44px,5.4vw,72px);
+  --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
-html{background:var(--black);scroll-behavior:smooth}
-body{margin:0;color:var(--white);background:var(--black);
-  font:300 17px/1.7 "Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--white);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:5px;text-decoration-thickness:1px}
-a:hover{text-decoration-color:var(--blue)}
-a:focus-visible,input:focus-visible,button:focus-visible{outline:1px solid var(--blue);outline-offset:4px;border-radius:2px}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--fg);background:var(--bg);font:400 var(--t0)/1.65 var(--body);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color .15s var(--ease)}
+a:hover{text-decoration-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* one fixed scene behind everything; the text column sits on the left and lets the right side through */
 #scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;cursor:grab;touch-action:pan-y}
 #scene:active{cursor:grabbing}
 .veil{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 34%, rgba(0,0,0,0) 56%)}
+  background:linear-gradient(90deg, oklch(0.15 0.012 245 / .92) 0%, oklch(0.15 0.012 245 / .6) 36%, oklch(0.15 0.012 245 / 0) 58%)}
 main{position:relative;z-index:1;pointer-events:none}
-main a, main form, main p, main h1, main h2, main h3, main li{pointer-events:auto}
+main a, main form, main p, main h1, main h2, main h3, main table, main li{pointer-events:auto}
+
+.top{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;
+  padding:22px clamp(22px,6vw,96px);font-size:15px}
+.top .me{font:500 15px var(--display);text-decoration:none;opacity:0;transition:opacity .3s var(--ease)}
+.top .me.show{opacity:1}
+.top nav{display:flex;gap:26px}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover,.top nav a[aria-current="true"]{color:var(--fg)}
 
 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-  padding:12vh clamp(22px,6vw,96px);max-width:min(620px,48vw)}
-.hero{max-width:min(720px,56vw)}
-h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(56px,8.4vw,128px);line-height:.9;letter-spacing:-.02em;margin:0 0 26px}
-h1 em{font-style:italic;color:var(--soft)}
-.tagline{font-size:clamp(18px,1.7vw,21px);color:var(--soft);margin:0 0 30px;max-width:30em}
-h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(40px,4.4vw,60px);line-height:1;letter-spacing:-.01em;margin:0 0 10px}
-h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:24px;line-height:1.2;color:var(--soft);margin:0 0 28px}
-.when{font-size:14px;color:var(--soft);margin:0 0 22px;letter-spacing:.01em}
-.part{font-size:15px;color:var(--blue);margin:0 0 14px}
-p{margin:0 0 16px}
-.body p{color:#D3D9E4}
-.links{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:20px}
+  padding:14vh clamp(22px,6vw,96px);max-width:min(600px,47vw)}
+.hero{max-width:min(680px,54vw)}
+h1{font:500 var(--t4)/1.0 var(--display);letter-spacing:-.02em;margin:0 0 24px}
+.tagline{font-size:var(--t1);line-height:1.4;color:var(--fg);margin:0 0 10px;max-width:22em}
+.sub{color:var(--muted);margin:0 0 36px;max-width:34em}
+h2{font:500 var(--t-1)/1 var(--body);color:var(--muted);margin:0 0 56px;padding-top:14px;border-top:1px solid var(--border);max-width:260px}
+h3{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 12px}
+.role{color:var(--muted);margin:0 0 26px}
+.role time{display:block;color:var(--faint);font-size:15px}
+p{margin:0 0 16px;max-width:36em}
 
-.prompt{display:flex;gap:10px;align-items:center;max-width:440px;
-  border-bottom:1px solid var(--faint);padding:6px 0}
-.prompt input{flex:1;min-width:0;background:none;border:0;color:var(--white);font:inherit;font-size:16px;padding:6px 0}
+/* signature: every entry ends in the numbers it is about */
+.spec{border-collapse:collapse;margin:18px 0 0;width:100%;max-width:420px;font-size:15px}
+.spec th{font-weight:400;color:var(--muted);text-align:left;padding:9px 0;border-top:1px solid var(--border)}
+.spec td{text-align:right;padding:9px 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap}
+.spec tr:last-child th,.spec tr:last-child td{border-bottom:1px solid var(--border)}
+
+.links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px}
+
+.prompt{display:flex;gap:10px;align-items:center;max-width:440px;border-bottom:1px solid var(--faint);padding:4px 0}
+.prompt input{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;font-size:16px;padding:8px 0}
 .prompt input::placeholder{color:var(--faint)}
 .prompt input:focus{outline:none}
-.prompt:focus-within{border-color:var(--blue)}
-.prompt button{font:400 15px "Geist",sans-serif;color:var(--white);background:none;border:1px solid var(--faint);border-radius:999px;padding:6px 16px;cursor:pointer}
-.prompt button:hover{border-color:var(--blue);color:var(--blue)}
-.readout{margin:12px 0 0;font-size:13px;color:var(--soft);min-height:1.5em}
+.prompt:focus-within{border-color:var(--accent)}
+.prompt button{font:500 15px var(--body);color:var(--bg);background:var(--fg);border:0;border-radius:4px;padding:7px 16px;cursor:pointer;min-height:34px;transition:background .15s var(--ease)}
+.prompt button:hover{background:var(--accent)}
+.prompt button:active{transform:translateY(1px)}
+.prompt-label{display:block;font-size:var(--t-1);color:var(--muted);margin:0 0 4px}
+.readout{margin:12px 0 0;font-size:var(--t-1);color:var(--muted);min-height:1.5em;font-variant-numeric:tabular-nums}
 
-.prs{list-style:none;margin:8px 0 0;padding:0}
-.prs li{display:flex;justify-content:space-between;gap:24px;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
-.prs li:last-child{border-bottom:1px solid var(--line)}
-.prs span{color:var(--soft);font-size:14px;white-space:nowrap}
+.prs{list-style:none;margin:0;padding:0;max-width:540px}
+.prs li{display:flex;justify-content:space-between;gap:24px;padding:13px 0;border-top:1px solid var(--border);font-size:16px}
+.prs li:last-child{border-bottom:1px solid var(--border)}
+.prs span{color:var(--muted);font-size:14px;white-space:nowrap}
 
-/* what the picture is, bottom right */
 .caption{position:fixed;z-index:2;right:clamp(22px,4vw,56px);bottom:clamp(20px,4vh,40px);max-width:300px;text-align:right;
-  font-size:13px;line-height:1.55;color:var(--soft);margin:0;transition:opacity .5s}
-.caption b{display:block;font-weight:400;color:var(--white);font-size:14px}
-.nav{position:fixed;z-index:2;right:clamp(22px,4vw,56px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
-.nav a{display:block;width:6px;height:6px;border-radius:50%;background:var(--faint);text-decoration:none}
-.nav a.on{background:var(--white)}
-footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var(--faint);font-size:13px}
+  font-size:var(--t-1);line-height:1.55;color:var(--muted);margin:0;transition:opacity .25s var(--ease)}
+.caption b{display:block;font-weight:500;color:var(--fg);font-size:14px}
+footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var(--faint);font-size:var(--t-1)}
 
 @media(max-width:820px){
-  section{max-width:none;min-height:92vh}
-  .hero{max-width:none}
-  .veil{background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.7) 100%)}
-  .nav{display:none}
+  section{max-width:none;min-height:auto;padding:22vh 22px 8vh}
+  .hero{max-width:none;min-height:100vh;padding-top:0}
+  .veil{background:linear-gradient(180deg, oklch(0.15 0.012 245 / .35) 0%, oklch(0.15 0.012 245 / .82) 100%)}
+  .top{padding:16px 22px}
+  .top .me{display:none}
+  .top nav{gap:18px;font-size:14px}
   .caption{display:none}
   #scene{pointer-events:none}
+  h2{margin-bottom:36px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -92,23 +111,31 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="veil"></div>
 
+<header class="top">
+  <a class="me" href="#top" id="me">Surya Chandrakasan</a>
+  <nav aria-label="Sections" id="nav">
+    <a href="#work">Work</a>
+    <a href="#projects">Projects</a>
+    <a href="#oss">Open source</a>
+    <a href="resume.pdf">Resume</a>
+  </nav>
+</header>
+
 <main>
   <section class="hero" data-scene="0" id="top">
-    <h1>Surya<br>Chandrakasan</h1>
-    <p class="tagline">I make big models run on small computers. CS and Operations Research at Cornell, SDE intern at AWS this past summer.</p>
+    <h1>Surya Chandrakasan</h1>
+    <p class="tagline">I make big models run on small computers.</p>
+    <p class="sub">CS at Cornell, SDE intern at AWS this past summer. I work on ML inference and systems: GPU kernels, quantization, and getting large models onto small hardware.</p>
     <form class="prompt" id="prompt" autocomplete="off">
       <label for="tok" class="sr">Send words through the model on the right</label>
-      <input id="tok" maxlength="80" placeholder="Type a prompt and watch it route">
+      <input id="tok" maxlength="80" placeholder="Type a prompt, watch it route through the experts">
       <button type="submit">Run</button>
     </form>
     <p class="readout" id="readout" aria-live="polite"></p>
   </section>
 
   <section data-scene="0" id="about">
-    <div class="body">
-      <p>I work on ML inference and systems: GPU kernels, quantization, and getting large models onto small hardware.</p>
-      <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
-    </div>
+    <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
     <p class="links">
       <a href="mailto:surya.cks@gmail.com">Email</a>
       <a href="https://github.com/suryacks">GitHub</a>
@@ -118,76 +145,83 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
     </p>
   </section>
 
-  <section data-scene="1" id="aws">
-    <p class="part">Experience</p>
-    <h2>Amazon Web Services</h2>
-    <h3>Software Development Engineer Intern</h3>
-    <p class="when">May to August 2026</p>
-    <div class="body">
-      <p>Built a validation platform, run by an AI agent, that gates OS rollouts across 600+ edge sites: 25+ endpoints and 31 test categories.</p>
-      <p>Built a virtualized sandbox that reproduces physical hardware constraints like CPU pinning and NUMA boundaries, making fleet-wide deployments 40% faster.</p>
-    </div>
+  <section data-scene="1" id="work">
+    <h2>Work</h2>
+    <h3>Amazon Web Services</h3>
+    <p class="role">Software Development Engineer Intern <time>May to Aug 2026</time></p>
+    <p>A validation platform, run by an AI agent, that gates OS rollouts across the edge fleet, and a virtualized sandbox that reproduces physical constraints like CPU pinning and NUMA boundaries.</p>
+    <table class="spec"><tbody>
+      <tr><th>Edge sites covered</th><td>600+</td></tr>
+      <tr><th>Endpoints · test categories</th><td>25+ · 31</td></tr>
+      <tr><th>Fleet deployment time</th><td>−40%</td></tr>
+    </tbody></table>
   </section>
 
   <section data-scene="2" id="diffusion">
-    <h2>Cornell</h2>
-    <h3>ML systems research, with Prof. Jianxun Wang</h3>
-    <p class="when">September 2026 to now</p>
-    <div class="body">
-      <p>Multi-GPU inference for scaling generative diffusion models. I'm building patch-based diffusion for 384³ turbulence volumes on NERSC Perlmutter.</p>
-    </div>
+    <h3>Cornell, ML systems research</h3>
+    <p class="role">With Prof. Jianxun Wang <time>Sep 2026 to now</time></p>
+    <p>Multi-GPU inference for scaling generative diffusion models: patch-based diffusion for turbulence volumes on NERSC Perlmutter.</p>
+    <table class="spec"><tbody>
+      <tr><th>Volume</th><td>384³</td></tr>
+      <tr><th>Machine</th><td>Perlmutter</td></tr>
+    </tbody></table>
   </section>
 
   <section data-scene="3" id="rl">
-    <h2>Cornell</h2>
-    <h3>Reinforcement learning research, with Prof. Jim Dai</h3>
-    <p class="when">February 2026 to now</p>
-    <div class="body">
-      <p>Built a stochastic routing simulator that scales to 100,000+ events per episode, and trained PPO agents with action masking that stabilized cross-node throughput by 32% under high-variance load.</p>
-    </div>
+    <h3>Cornell, reinforcement learning research</h3>
+    <p class="role">With Prof. Jim Dai <time>Feb 2026 to now</time></p>
+    <p>A stochastic routing simulator, and PPO agents with action masking that keep cross-node throughput steady under high-variance load.</p>
+    <table class="spec"><tbody>
+      <tr><th>Events per episode</th><td>100,000+</td></tr>
+      <tr><th>Throughput stability</th><td>+32%</td></tr>
+    </tbody></table>
   </section>
 
   <section data-scene="4" id="cev">
-    <h2>Cornell Electric Vehicles</h2>
-    <h3>Machine learning engineer, perception</h3>
-    <p class="when">October 2025 to 2026</p>
-    <div class="body">
-      <p>A CUDA-accelerated 3D perception pipeline with TensorRT on a Jetson Orin, turning stereo camera feeds into point clouds at 60+ FPS within a 15 ms budget.</p>
-      <p>Worked on lane segmentation with a per-lane occupancy grid, feeding an RL navigation policy running at 1,000 Hz.</p>
-    </div>
+    <h3>Cornell Electric Vehicles</h3>
+    <p class="role">ML engineer, perception <time>Oct 2025 to 2026</time></p>
+    <p>A CUDA and TensorRT perception pipeline on a Jetson Orin, turning stereo camera feeds into point clouds, plus lane segmentation with a per-lane occupancy grid for the navigation policy.</p>
+    <table class="spec"><tbody>
+      <tr><th>Point cloud rate</th><td>60+ FPS</td></tr>
+      <tr><th>Latency budget</th><td>15 ms</td></tr>
+      <tr><th>Policy loop</th><td>1 kHz</td></tr>
+    </tbody></table>
   </section>
 
   <section data-scene="5" id="rag">
-    <h2>Investcorp ESG and QuickFi</h2>
-    <h3>ML and backend engineer, through GenAI @ Cornell</h3>
-    <p class="when">September 2025 to May 2026</p>
-    <div class="body">
-      <p>Built an async ETL pipeline that shards 100,000+ document pages into PostgreSQL and Pinecone, and a retrieval agent with four tiers of access control.</p>
-      <p>Moved underwriting to event-driven task queues, scaling ingestion to 5,000+ PDFs a day.</p>
-    </div>
+    <h3>Investcorp ESG and QuickFi</h3>
+    <p class="role">ML and backend engineer, via GenAI @ Cornell <time>Sep 2025 to May 2026</time></p>
+    <p>An async ETL pipeline sharding documents into PostgreSQL and Pinecone, a retrieval agent with tiered access control, and event-driven queues for underwriting.</p>
+    <table class="spec"><tbody>
+      <tr><th>Pages indexed</th><td>100,000+</td></tr>
+      <tr><th>PDFs a day</th><td>5,000+</td></tr>
+      <tr><th>Access tiers</th><td>4</td></tr>
+    </tbody></table>
   </section>
 
-  <section data-scene="6" id="pios">
-    <p class="part">Projects</p>
-    <h2>pios</h2>
-    <h3>A bare-metal Rust OS that runs a 26B-parameter model on a Raspberry Pi 5</h3>
-    <div class="body">
-      <p>A no_std inference engine with my own 2-bit codebook quantization and NEON int8 kernels fits a 27.8 GB model into 8 GB of RAM, and matches llama.cpp token for token.</p>
-      <p>Decode is bound by memory bandwidth, so the work is bytes per token. Profiling against the board's roofline took it from 2.16 to 2.6 tokens per second. The OS underneath has its own SD card and Wi-Fi drivers, no Linux.</p>
-    </div>
+  <section data-scene="6" id="projects">
+    <h2>Projects</h2>
+    <h3>pios</h3>
+    <p class="role">A bare-metal Rust OS that runs a 26B-parameter model on a Raspberry Pi 5</p>
+    <p>A no_std inference engine with my own 2-bit codebook quantization and NEON int8 kernels, matching llama.cpp token for token. Decode is bound by memory bandwidth, so the work is bytes per token. The OS has its own SD card and Wi-Fi drivers, no Linux.</p>
+    <table class="spec"><tbody>
+      <tr><th>Model in RAM</th><td>27.8 GB → 8 GB</td></tr>
+      <tr><th>Decode</th><td>2.16 → 2.6 tok/s</td></tr>
+    </tbody></table>
   </section>
 
   <section data-scene="7" id="quadruped">
-    <h2>Autonomous quadruped</h2>
-    <h3>A walking robot that sees in depth</h3>
-    <div class="body">
-      <p>I designed, printed and wired a servo-driven quadruped, then gave it eyes: int8 monocular depth estimation at 30+ FPS on a Raspberry Pi 5 and a Coral Edge TPU, connected through a custom PCIe bridge, feeding object detection and path planning.</p>
-    </div>
+    <h3>Autonomous quadruped</h3>
+    <p class="role">A walking robot that sees in depth</p>
+    <p>I designed, printed and wired a servo-driven quadruped, then gave it eyes: monocular depth on a Raspberry Pi 5 and a Coral Edge TPU over a custom PCIe bridge, feeding object detection and path planning.</p>
+    <table class="spec"><tbody>
+      <tr><th>Depth model</th><td>int8 MiDaS</td></tr>
+      <tr><th>Frame rate</th><td>30+ FPS</td></tr>
+    </tbody></table>
   </section>
 
   <section data-scene="8" id="oss">
     <h2>Open source</h2>
-    <h3>Inference engines and kernels</h3>
     <ul class="prs">
       <li><a href="https://github.com/luminal-ai/luminal/pull/713">Luminal: fold CUDA reductions across warp lanes, up to 20x faster</a><span>Merged</span></li>
       <li><a href="https://github.com/luminal-ai/luminal/pull/718">Luminal: split outer-axis reductions across block slices</a><span>In review</span></li>
@@ -200,7 +234,6 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
 </main>
 <footer>Ithaca, NY</footer>
 
-<nav class="nav" aria-label="Sections" id="nav"></nav>
 <p class="caption" id="caption" aria-live="polite"></p>
 
 <script type="module">
@@ -210,6 +243,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 
 const canvas = document.getElementById("scene");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -568,7 +602,7 @@ scenes[8] = (() => {
 // ---------- rendering ----------
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setClearColor(0x000000, 1);
+renderer.setClearColor(0x000000, 1);   // bloom amplifies any non-zero clear; the tint is added after output
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 camera.position.set(0, 5.2, 9.6);
@@ -592,7 +626,7 @@ const mat = new THREE.ShaderMaterial({
       gl_PointSize = uSize * aS * uPR * (0.55 + min(aI,1.6)*0.35) / -mv.z; gl_Position = projectionMatrix * mv; }`,
   fragmentShader: `varying float vI;
     void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.05, d);
-      vec3 blue = vec3(0.36,0.55,1.0), white = vec3(0.95,0.97,1.0);
+      vec3 blue = vec3(0.30,0.66,0.95), white = vec3(0.93,0.95,0.97);
       vec3 c = mix(blue, white, clamp((vI-0.25)*0.9, 0.0, 1.0));
       gl_FragColor = vec4(c * (0.3 + vI), a * clamp(0.18 + vI, 0.0, 1.0)); }`,
 });
@@ -601,9 +635,14 @@ const world = new THREE.Group(); world.add(cloud); scene.add(world);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.6, 0.35);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.4, 0.55);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+composer.addPass(new ShaderPass({   // lift black to the page's blue-black so canvas and page are one surface
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+  fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb + vec3(0.043,0.055,0.075) * (1.0 - c.rgb), 1.0); }",
+}));
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -626,19 +665,19 @@ canvas.addEventListener("pointerup", () => { if (performance.now() - downAt < 22
 
 // ---------- scroll: which section is in the middle of the screen ----------
 const sections = [...document.querySelectorAll("section[data-scene]")];
-const nav = document.getElementById("nav"), cap = document.getElementById("caption");
-const navDots = sections.filter((s, i) => i === 0 || s.dataset.scene !== sections[i - 1].dataset.scene).map((s) => {
-  const a = document.createElement("a"); a.href = "#" + s.id; a.setAttribute("aria-label", s.querySelector("h1,h2")?.textContent || "About"); nav.append(a); return { a, scene: +s.dataset.scene };
-});
+const cap = document.getElementById("caption"), me = document.getElementById("me");
+const navLinks = [...document.querySelectorAll("#nav a[href^='#']")];
+const groupOf = (k) => (k >= 1 && k <= 5 ? "#work" : k >= 6 && k <= 7 ? "#projects" : k === 8 ? "#oss" : "");
 let cur = 0, morphT = 1, time = 0;
 function show(k) {
   if (k === cur) return;
   from.set(pos); cur = k; morphT = 0;
   cap.style.opacity = 0;
   setTimeout(() => { const [h, b] = scenes[k].caption; cap.innerHTML = `<b>${h}</b>${b}`; cap.style.opacity = 1; }, 250);
-  navDots.forEach((d) => d.a.classList.toggle("on", d.scene === k));
+  navLinks.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === groupOf(k) ? "true" : "false"));
+  me.classList.toggle("show", k > 0);
 }
-{ const [h, b] = scenes[0].caption; cap.innerHTML = `<b>${h}</b>${b}`; navDots[0].a.classList.add("on"); }
+{ const [h, b] = scenes[0].caption; cap.innerHTML = `<b>${h}</b>${b}`; }
 const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) show(+e.target.dataset.scene); }, { rootMargin: "-45% 0px -45% 0px" });
 sections.forEach((s) => io.observe(s));
 

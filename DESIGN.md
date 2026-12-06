@@ -1,0 +1,39 @@
+# DESIGN.md — suryacks.github.io
+
+## Discovery
+- Artifact: personal portfolio for an ML inference / systems engineer looking for internships.
+- Audience: engineers and recruiters at inference and AI-infra teams. Primary action: read the work, open the resume, email.
+- Adjectives: precise, engineered, quiet, honest, technical.
+- Essence: instrument-grade engineering.
+
+## Aesthetic and signature move
+- Direction: a dark engineering datasheet. Text on the left, one live 3D point cloud on the right that becomes each piece of work as you scroll.
+- Signature: every entry ends in the numbers it is about, as a small right-aligned figure table, and the cloud is the figure for that entry. The caption describes what is drawn.
+
+## Typography
+- Display: General Sans 500 (Fontshare). Body: Switzer 400/500 (Fontshare).
+- Scale ratio 1.333 on 17px: 13 / 17 / 22.7 / 30.2 / 40.3 / clamp(44–72).
+- Numbers use tabular figures. No serif display, no mono labels, no all-caps eyebrows.
+
+## Color (OKLCH)
+| role | value |
+|---|---|
+| bg | oklch(0.15 0.012 245) (#0B0E13) |
+| surface | oklch(0.19 0.014 245) |
+| fg | oklch(0.95 0.006 245) |
+| muted | oklch(0.72 0.02 245) |
+| faint | oklch(0.48 0.02 245) |
+| border | oklch(0.27 0.016 245) |
+| accent | oklch(0.76 0.12 232), azure, kept outside the indigo band |
+The point cloud uses the same pair: azure for dim points, off-white for bright ones.
+
+## Craft rules
+- Hairline borders only, no shadows, 4px radius on the one filled button.
+- Section labels (Work, Projects, Open source) are small muted text under a short rule; entries are h3.
+- Motion: points morph over ~1.8 s between scenes; UI transitions under 300 ms, ease-out cubic-bezier(.2,.7,.2,1). Reduced motion slows the cloud and disables smooth scroll.
+- Bloom is low (0.28) so points stay crisp; no glow haze. The canvas clears black and a final pass lifts it to bg, because bloom amplifies a non-zero clear color.
+- Mobile: the cloud sits dimmed behind the text, captions hidden, top nav stays.
+
+## Slop audit (2026-12-06)
+Removed: Instrument Serif + Geist, an indigo-band blue (#5B8CFF, hue ~264), pure #000, bloom haze, blue eyebrow kickers, dot nav, an identical template per section.
+Passes: distinct display/body pairing, one accent, figures right-aligned in tabular numerals, visible focus, labelled input, no console errors.
