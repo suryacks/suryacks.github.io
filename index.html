@@ -87,10 +87,13 @@ p{margin:0 0 16px;max-width:36em}
 .contact .mail{font:500 clamp(24px,6.4vw,40.3px)/1.1 var(--display);overflow-wrap:anywhere;letter-spacing:-.015em;display:inline-block;margin:0 0 20px;text-decoration-thickness:2px;text-underline-offset:8px}
 .contact p{color:var(--muted)}
 .caption{position:fixed;z-index:2;right:clamp(22px,4vw,56px);bottom:clamp(20px,4vh,40px);max-width:300px;text-align:right;
-  font-size:var(--t-1);line-height:1.55;color:var(--muted);margin:0;transition:opacity .25s var(--ease)}
+  font-size:var(--t-1);line-height:1.55;color:var(--muted);margin:0;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.caption.out{opacity:0;transform:translateY(6px)}
 .caption b{display:block;font-weight:500;color:var(--fg);font-size:14px}
 footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var(--faint);font-size:var(--t-1)}
 
+html.js main section{transition:opacity .7s var(--ease)}
+@media(min-width:821px){html.js main section:not(.active){opacity:.32}}
 @media(max-width:820px){
   section{max-width:none;min-height:auto;padding:22vh 22px 8vh}
   .hero{max-width:none;min-height:100svh;padding-top:0;padding-bottom:12vh}
@@ -431,34 +434,42 @@ scenes[3] = (() => {
   };
 })();
 
-// 4. CEV perception: a stereo point cloud of the road, scanned as the car drives
+// 4. CEV perception: a stereo point cloud of a three-lane road, scanned as the car drives
 scenes[4] = (() => {
-  const base = new Float32Array(N * 3), kind = new Uint8Array(N), Z0 = -6.5, Z1 = 3.0, RZ = Z1 - Z0, GY = -1.0;
-  const cars = [[-2.0, -3.2], [0.7, -5.4], [2.1, -0.6]];
+  const base = new Float32Array(N * 3), kind = new Uint8Array(N), Z0 = -4.2, Z1 = 2.4, RZ = Z1 - Z0, GY = -0.9;
+  const HW = 2.85, LANE = HW * 2 / 3;                         // three lanes, centers at -LANE, 0, +LANE
+  const marks = [-HW, -LANE / 2, LANE / 2, HW];               // solid edges, dashed dividers
+  const cars = [[-LANE, -1.7], [0, -3.1], [LANE, 0.2]];       // each centered in its lane
   for (let i = 0; i < N; i++) {
     const r = rnd();
-    if (r < 0.55) { kind[i] = 0; base.set([(rnd() * 2 - 1) * 3.4, GY + gauss() * 0.015, Z0 + rnd() * RZ], i * 3); }
-    else if (r < 0.72) { kind[i] = 1; const lane = [-3.1, -1.05, 1.05, 3.1][Math.floor(rnd() * 4)]; let z = Z0 + rnd() * RZ; if (Math.abs(lane) < 2 && ((z % 1.3) + 1.3) % 1.3 > 0.65) z -= 0.65; base.set([lane + gauss() * 0.03, GY + 0.01, z], i * 3); }
-    else {
-      kind[i] = 2; const [cx, cz] = cars[i % 3], w = 0.9, h = 0.75, d = 1.9;
+    if (r < 0.55) { kind[i] = 0; base.set([(rnd() * 2 - 1) * HW, GY + gauss() * 0.012, Z0 + rnd() * RZ], i * 3); }
+    else if (r < 0.72) {
+      kind[i] = 1; const m = Math.floor(rnd() * 4), lane = marks[m]; let z = Z0 + rnd() * RZ;
+      if (m === 1 || m === 2) { const ph = ((z - Z0) % 1.1 + 1.1) % 1.1; if (ph > 0.6) z -= ph - 0.6 + rnd() * 0.6; }   // dashes
+      base.set([lane + gauss() * 0.025, GY + 0.01, z], i * 3);
+    } else {
+      kind[i] = 2; const [cx, cz] = cars[i % 3], w = 0.85, h = 0.62, d = 1.65;
       const f = Math.floor(rnd() * 5), u = rnd() - 0.5, v = rnd() - 0.5; let x, y, z;
-      if (f === 0) { x = cx + u * w; y = GY + h; z = cz + v * d; } else if (f === 1) { x = cx - w / 2; y = GY + (v + 0.5) * h; z = cz + u * d; }
-      else if (f === 2) { x = cx + w / 2; y = GY + (v + 0.5) * h; z = cz + u * d; } else if (f === 3) { x = cx + u * w; y = GY + (v + 0.5) * h; z = cz + d / 2; }
-      else { x = cx + u * w; y = GY + (v + 0.5) * h; z = cz - d / 2; }
+      if (f === 0) { x = cx + u * w * 0.8; y = GY + h; z = cz + v * d * 0.6; }
+      else if (f === 1) { x = cx - w / 2; y = GY + (v + 0.5) * h; z = cz + u * d; }
+      else if (f === 2) { x = cx + w / 2; y = GY + (v + 0.5) * h; z = cz + u * d; }
+      else if (f === 3) { x = cx + u * w; y = GY + (v + 0.5) * h * 0.7; z = cz + d / 2; }
+      else { x = cx + u * w; y = GY + (v + 0.5) * h * 0.7; z = cz - d / 2; }
       base.set([x, y, z], i * 3);
     }
   }
   return {
     caption: ["Stereo point cloud", "Lanes, cars and free space."],
     anim(t, dt, P, I) {
-      const scan = Z1 - ((t * 2.6) % RZ);
+      const scan = Z1 - ((t * 2.2) % RZ);
       for (let i = 0; i < N; i++) {
-        const o = i * 3; let z = base[o + 2];
-        if (kind[i] < 2) z = Z0 + ((((z - Z0) + t * 1.2) % RZ) + RZ) % RZ;
-        P[o] = base[o]; P[o + 1] = base[o + 1]; P[o + 2] = z;
-        const fade = Math.min(1, (z - Z0) / 2.5) * Math.min(1, (Z1 - z) / 1.2);
-        const sweep = Math.exp(-((z - scan) ** 2) * 2.5);
-        I[i] = fade * ([0.1, 0.8, 0.55][kind[i]] + sweep * (kind[i] === 2 ? 1.2 : 0.6));
+        const o = i * 3; let z = base[o + 2], x = base[o];
+        if (kind[i] < 2) z = Z0 + ((((z - Z0) + t * 1.0) % RZ) + RZ) % RZ;
+        else z += Math.sin(t * 0.5 + (i % 3) * 2.1) * 0.25;   // traffic drifts a little relative to us
+        P[o] = x; P[o + 1] = base[o + 1]; P[o + 2] = z;
+        const fade = Math.min(1, (z - Z0) / 1.6) * Math.min(1, (Z1 - z) / 1.0);
+        const sweep = Math.exp(-((z - scan) ** 2) * 3);
+        I[i] = fade * ([0.12, 0.75, 0.55][kind[i]] + sweep * (kind[i] === 2 ? 1.1 : 0.5));
       }
     },
   };
@@ -644,7 +655,7 @@ camera.position.set(0, 5.2, 9.6);
 const controls = new OrbitControls(camera, canvas);
 controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
 controls.minPolarAngle = 0.3; controls.maxPolarAngle = 1.5;
-controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.35;
+controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.22; controls.dampingFactor = 0.035; controls.rotateSpeed = 0.6;
 
 const pos = new Float32Array(N * 3), from = new Float32Array(N * 3), target = new Float32Array(N * 3);
 const bright = new Float32Array(N), tI = new Float32Array(N), size = new Float32Array(N);
@@ -707,13 +718,15 @@ let cur = 0, morphT = 1, time = 0;
 function show(k) {
   if (k === cur) return;
   from.set(pos); cur = k; morphT = 0;
-  cap.style.opacity = 0;
-  setTimeout(() => { const [h, b] = scenes[k].caption; cap.innerHTML = `<b>${h}</b>${b}`; cap.style.opacity = 1; }, 250);
+  cap.classList.add("out");
+  setTimeout(() => { const [h, b] = scenes[k].caption; cap.innerHTML = `<b>${h}</b>${b}`; cap.classList.remove("out"); }, 420);
   navLinks.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === groupOf(k) ? "true" : "false"));
   me.classList.toggle("show", k > 0);
 }
 { const [h, b] = scenes[0].caption; cap.innerHTML = `<b>${h}</b>${b}`; }
-const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) show(+e.target.dataset.scene); }, { rootMargin: "-45% 0px -45% 0px" });
+document.documentElement.classList.add("js");
+const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { sections.forEach((q) => q.classList.toggle("active", q === e.target)); show(+e.target.dataset.scene); } }, { rootMargin: "-45% 0px -45% 0px" });
+sections[0].classList.add("active");
 sections.forEach((s) => io.observe(s));
 
 let routed = 0;
@@ -723,12 +736,12 @@ const say = () => {};
 scenes[0].anim(0, 0, target, tI, () => {}); pos.set(target); from.set(target);
 
 const clock = new THREE.Clock(), delay = new Float32Array(N);
-for (let i = 0; i < N; i++) delay[i] = rnd() * 0.4;
+for (let i = 0; i < N; i++) delay[i] = rnd() * 0.3;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   time += reduce ? dt * 0.15 : dt;
   scenes[cur].anim(time, dt, target, tI, (n) => { routed += n; say(); });
-  if (morphT < 1) morphT = Math.min(1, morphT + dt / (reduce ? 0.6 : 1.8));
+  if (morphT < 1) morphT = Math.min(1, morphT + dt / (reduce ? 0.6 : 2.4));
 
   // pointer in the cloud's own space
   if (ndc.x < 2) {
@@ -736,20 +749,20 @@ function frame() {
     plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(hit).negate(), world.position);
     if (ray.ray.intersectPlane(plane, hit)) { inv.copy(world.matrixWorld).invert(); mouse.copy(hit).applyMatrix4(inv); }
   } else mouse.set(1e3, 0, 0);
-  smooth.lerp(mouse, 0.15);
+  smooth.lerp(mouse, 1 - Math.exp(-dt * 7));
   const rp = time - ripple.t;
 
   for (let i = 0; i < N; i++) {
     const o = i * 3;
     let x = target[o], y = target[o + 1], z = target[o + 2], b = tI[i];
     if (morphT < 1) {
-      let k = (morphT - delay[i]) / 0.6; k = k < 0 ? 0 : k > 1 ? 1 : k; k = k * k * (3 - 2 * k);
-      const sw = Math.sin(k * Math.PI) * 0.6;   // swirl a little on the way
+      let k = (morphT - delay[i]) / 0.7; k = k < 0 ? 0 : k > 1 ? 1 : k; k = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;   // ease in-out cubic
+      const sw = Math.sin(k * Math.PI) * 0.4;   // swirl a little on the way
       x = from[o] + (x - from[o]) * k + noise[o] * sw * 0.25; y = from[o + 1] + (y - from[o + 1]) * k + noise[o + 1] * sw * 0.25; z = from[o + 2] + (z - from[o + 2]) * k + noise[o + 2] * sw * 0.25;
       b = b * (0.4 + 0.6 * k);
     }
     const dx = x - smooth.x, dy = y - smooth.y, dz = z - smooth.z, d2 = dx * dx + dy * dy + dz * dz;
-    if (d2 < 1.2) { const d = Math.sqrt(d2) + 1e-4, f = (1 - d / 1.095) * 0.45; x += dx / d * f; y += dy / d * f; z += dz / d * f; b += f * 1.4; }
+    if (d2 < 1.32) { const d = Math.sqrt(d2) + 1e-4, q = 1 - d / 1.15, f = q * q * (3 - 2 * q) * 0.42; x += dx / d * f; y += dy / d * f; z += dz / d * f; b += f * 1.4; }
     if (rp < 3) { const rd = Math.hypot(x - ripple.at.x, y - ripple.at.y, z - ripple.at.z), w = Math.exp(-((rd - rp * 2.4) ** 2) * 6) * (1 - rp / 3); b += w * 1.4; }
     pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; bright[i] = b;
   }
