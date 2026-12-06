@@ -39,3 +39,11 @@ The point cloud uses the same pair: azure for dim points, off-white for bright o
 ## Slop audit (2026-12-06)
 Removed: Instrument Serif + Geist, an indigo-band blue (#5B8CFF, hue ~264), pure #000, bloom haze, blue eyebrow kickers, dot nav, an identical template per section.
 Passes: distinct display/body pairing, one accent, figures right-aligned in tabular numerals, visible focus, labelled input, no console errors.
+
+## What a good personal site does (research, 2026-12-06)
+- Reviewers spend seconds to about a minute: who you are and your strongest work must be visible immediately. The hero is name, one line, links.
+- Every claim should point at proof (code, demo, write-up). Open-source PRs link out; projects without public code say nothing they can't back up.
+- Mobile is checked as often as desktop. Text must read without WebGL; the page degrades to plain text.
+- Keep it current: dates match the resume, stale items removed.
+- Shared links need a preview card: og:title, og:description, og:image (og.png, 1200x630).
+- Writing is the strongest differentiator; a short write-up per project (e.g. pios roofline profiling) would add the most.

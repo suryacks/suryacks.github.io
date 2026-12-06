@@ -6,6 +6,13 @@
 <title>Surya Chandrakasan</title>
 <meta name="description" content="Surya Chandrakasan. CS @ Cornell, ex-AWS. ML inference and systems.">
 <meta name="theme-color" content="#0B0E13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0E13'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='6' fill='none' stroke='%237CC4F0' stroke-width='2.5' stroke-dasharray='1.5 2.5'/%3E%3Ccircle cx='24' cy='19' r='2.2' fill='%23EEF1F5'/%3E%3C/svg%3E">
+<meta property="og:title" content="Surya Chandrakasan">
+<meta property="og:description" content="CS @ Cornell, ex-AWS. ML inference and systems.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://suryacks.github.io/">
+<meta property="og:image" content="https://suryacks.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
 <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
@@ -147,7 +154,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
 
   <section data-scene="3" id="rl">
     <h3>Cornell, reinforcement learning research</h3>
-    <p class="role">With Prof. Jim Dai <time>Feb 2026 to now</time></p>
+    <p class="role">With Prof. Jim Dai <time>Feb to May 2026</time></p>
     <p>A stochastic routing simulator and PPO agents with action masking for cross-node throughput under bursty load.</p>
     <table class="spec"><tbody>
       <tr><th>Events per episode</th><td>100,000+</td></tr>
@@ -284,36 +291,55 @@ scenes[0] = (() => {
   };
 })();
 
-// 1. AWS: a globe of edge sites, with an OS rollout sweeping across them
+// 1. AWS: a globe with dotted continents and edge sites around major metros; an OS rollout spreads from Seattle
 scenes[1] = (() => {
-  const R = 2.35, S = 600, base = new Float32Array(N * 3), site = new Uint8Array(N);
-  const centers = Array.from({ length: 11 }, () => new THREE.Vector3().randomDirection());
-  const v = new THREE.Vector3();
+  const R = 2.35, S = 600, W = 240, H = 120;
+  const mask = Uint8Array.from(atob("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/z////3EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/++f///w8AAPADgAEAAOADAAAAAAAAAAAAAAAg3N4f/v///wcAAB8AAAAAAAA4AAAAAAAAAAAAAAADAOAH/P///wcAAA4AAAAAAAAwAAAAAAAAAAAAAAC8cQwBAP///wcAAAAAAIAHAMD/DwDwAAAAAAAAAOAAAAAAAPz//wMAAAAAAGAAAPz/AQAAAAAAAAAAAOBdc/MDAPj//wEAAAAAABjAwP///z9gAAAAA4AAAED8A/P/AOD//wEAAAAAADjg/v///z//HwCAAPj/A0/8X4PwB/D//wAAAOA/AADh/v///////wM+A/7///8Pw56BB+D/DwAAAPz/Y+zf/f//////////N/D///////+Bf/D/AQAAAP7/x////v//////////GP7//////7/wJ+AfAH4AAD9++P//////////////AOD//////88GH8AfAAwAwJ////////////////9/APz//////wNxDIAPAAAA8M///////////////98/APzf/////wHwAwAGAAAA+M///////////////+ADAPAB+P///wHwMwAAAAAA8A//////////////ZBgAAIACgP///wPgfwAAAAAQAAf///////////8fAA4AACAAAP///z/gfwAAAAAwYMf///////////8PAB8AAAQAAP7////5/wMAAABoQOj///////////8DAA8AAAAAgPz////5/wcAAADs+P////////////9/AAcAAAAAAPj////7/wMAAADg+f////////////9/AAEAAAAAAPj/////zwAAAAAw/v////////////+/AAAAAAAAAPD/////Gw4AAACg//////////////8fAAAAAAAAAOD/////HxAAAADA//////////////8fAAAAAAAAAOD//////wAAAACA//9P/v////////8PAAAAAAAAAOD/////EwAAAACA//wH/P/////////HAAAAAAAAAOD/////AQAAAAD8g/EH8P/////////gAAAAAAAAAOD/////AAAAAAD8Aebn+f///////z8AAAAAAAAAAOD///9/AAAAAAD8AGT8/////////xpgAAAAAAAAAMD///8/AAAAAAD8AMT8////////fzggAAAAAAAAAID///8fAAAAAABwdAD8/////////zE4AAAAAAAAAID///8fAAAAAACwfwBD/////////zA/AAAAAAAAAAD+//8PAAAAAAD4fwAA/////////wAHAAAAAAAAAAD8//8DAAAAAAD8/2OA/////////4EAAAAAAAAAAADo//8DAAAAAAD8/+///////////wEAAAAAAAAAAADo/wkCAAAAAAD+//////z//////wEAAAAAAAAAAADYfwACAAAAAID///8///n//////wEAAAAAAAAAAACgfwAWAAAAAMD///9//+H//////wAAAAAAAAAAAAAgfwAAAAAAAMD///9//jPg////fwAAAAAAAAAAAAAAfgAAAAAAAOD//////H/A////PwEAAAAAAAAAAAAAfAAIAAAAAOD//////f/A/+f/BwAAAAAAAAAAAAAAfDBwAAAAAOD/////+X8A/sN/AAAAAAAAAAAAAAAA+DgAAwAAAOD/////+T8A/oB/AwAAAAAAAAAAAAAA4B8AAAAAAOD/////8x8AfoB/AAMAAAAAAAAAAAAAgPwAAAAAAOD/////8wcAPoD+AAEAAAAAAAAAAAAAAPgBAAAAAOD/////7wEAHAD+AQEAAAAAAAAAAAAAAMAAAAAAAOD/////PwAAHAD8AQQAAAAAAAAAAAAAAICAAgAAAMD/////HwMAGADgAAoAAAAAAAAAAAAAAADBfgAAAID//////wMAGABAAAAAAAAAAAAAAAAAAADy/wAAAID//////wEAIAAGAAwAAAAAAAAAAAAAAADw/wEAAAD//////wEAIAAIAAgAAAAAAAAAAAAAAADw/x8AAAD8+P///wAAAAAZYAAAAAAAAAAAAAAAAADg/z8AAAAAwP///wAAAAAbMAAAAAAAAAAAAAAAAADw/z8AAAAAwP//fwAAAAAWfAAAAAAAAAAAAAAAAAD4/38AAAAAwP//HwAAAAAcficAAAAAAAAAAAAAAAD8//8BAAAAwP//DwAAAAAYPiABAAAAAAAAAAAAAAD8//8DAAAAwP//BwAAAAA4vgEaAAAAAAAAAAAAAAD8//8/AAAAgP//BwAAAABwEBL+AAAAAAAAAAAAAAD8////AAAAAP//AwAAAABgAADwAQAAAAAAAAAAAAD8////AQAAAP//AwAAAADABADyAwEAAAAAAAAAAAD4////AQAAAP7/AwAAAAAAHADwBgQAAAAAAAAAAADw////AAAAAP7/BwAAAAAAAAQADAAAAAAAAAAAAADw//9/AAAAAP7/BwAAAAAAAAAAAAAAAAAAAAAAAADg//9/AAAAAP7/BwAAAAAAAICHAAAAAAAAAAAAAADg//8/AAAAAP//BwEAAAAAANDHAAAAAAAAAAAAAADA//8/AAAAAP//hwMAAAAAAPjHAQAAAAAAAAAAAAAA//8/AAAAAP//4QEAAAAAAPzfAQAAAAAAAAAAAAAA/v8/AAAAAP//4AEAAAAAAP7/AwAAAAAAAAAAAAAA/v8fAAAAAP5/wAAAAAAAgP//ByAAAAAAAAAAAAAA/v8fAAAAAP7/4AAAAAAA4P//D0AAAAAAAAAAAAAA/v8HAAAAAPz/4AAAAAAA8P//HwAAAAAAAAAAAAAA/v8AAAAAAPx/YAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/38AAAAAAPgfAAAAAAAA4P//PwAAAAAAAAAAAAAA/z8AAAAAAPAPAAAAAAAA4P//PwAAAAAAAAAAAAAA/x8AAAAAAPAHAAAAAAAA4B/+PwAAAAAAAAAAAAAA/w8AAAAAAPABAAAAAAAA4Af0HwAAAAAAAAAAAAAA/wMAAAAAAAAAAAAAAAAAAADwDwAIAAAAAAAAAACA/wMAAAAAAAAAAAAAAAAAAADgDwAQAAAAAAAAAACA/wEAAAAAAAAAAAAAAAAAAADAAgBwAAAAAAAAAACAfwAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAQAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAMAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAIADAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAgwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAADwAAAR4Pv4HAAAAAAAAAAAAAAAACAAAAAAAAAAA4P8/4P//////BwAAAAAAAAAAAAAAPwAAAAAAAADg//8//P///////wMA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////"), (c) => c.charCodeAt(0));   // land, 240x120 equirectangular, from Natural Earth 110m
+  const land = (lat, lon) => { const j = Math.min(H - 1, Math.floor((90 - lat) / 180 * H)), i = Math.min(W - 1, Math.floor(((lon + 180) % 360 + 360) % 360 / 360 * W)), k = j * W + i; return (mask[k >> 3] >> (k & 7)) & 1; };
+  const xyz = (lat, lon, r) => { const a = lat * Math.PI / 180, b = lon * Math.PI / 180; return [r * Math.cos(a) * Math.cos(b), r * Math.sin(a), -r * Math.cos(a) * Math.sin(b)]; };
+  const metros = [[47.6,-122.3],[37.8,-122.4],[34,-118.2],[32.8,-96.8],[41.9,-87.6],[40.7,-74],[33.7,-84.4],[39,-77.5],[43.7,-79.4],[19.4,-99.1],[-23.5,-46.6],[4.7,-74],[-34.6,-58.4],
+    [51.5,-0.1],[50.1,8.7],[48.9,2.3],[59.3,18],[40.4,-3.7],[45.5,9.2],[52.2,21],[25.2,55.3],[19,72.8],[28.6,77.2],[12.9,77.6],[1.35,103.8],[-6.2,106.8],[22.3,114.2],[31.2,121.5],[35.7,139.7],[37.6,127],[-33.9,151.2],[-37.8,145],[-26.2,28],[6.5,3.4],[30,31.2]];
+  const base = new Float32Array(N * 3), kind = new Uint8Array(N);   // 0 land, 1 site, 2 latitude line
+  const GR = Math.floor(N * 0.08);
+  // evenly spaced land dots: a Fibonacci sphere, kept where the mask says land (Antarctica skipped)
+  const want = N - S - GR, grid = [];
+  const fib = (M) => { const g = []; const ga = Math.PI * (3 - Math.sqrt(5));
+    for (let k = 0; k < M; k++) { const yy = 1 - (k + 0.5) / M * 2, lat = Math.asin(yy) * 180 / Math.PI, lon = ((k * ga * 180 / Math.PI) % 360) - 180; if (lat > -58 && land(lat, lon)) g.push([lat, lon]); } return g; };
+  let M = Math.round(want / 0.26); for (let it = 0; it < 4; it++) { const g = fib(M); if (Math.abs(g.length - want) < want * 0.02) { grid.push(...g); break; } M = Math.round(M * want / g.length); if (it === 3) grid.push(...fib(M)); }
   for (let i = 0; i < N; i++) {
+    let p;
     if (i < S) {
-      const c = centers[i % centers.length];
-      v.copy(c).add(new THREE.Vector3(gauss(), gauss(), gauss()).multiplyScalar(0.22)).normalize().multiplyScalar(R);
-      site[i] = 1;
+      kind[i] = 1;
+      for (let tries = 0; tries < 40; tries++) {
+        const [la, lo] = metros[Math.floor(rnd() * metros.length)], lat = la + gauss() * 2.2, lon = lo + gauss() * 2.8;
+        if (land(lat, lon) || tries === 39) { p = xyz(lat, lon, R * 1.004); break; }
+      }
+    } else if (i < S + GR) {
+      kind[i] = 2; const lat = [-60, -30, 0, 30, 60][i % 5]; p = xyz(lat, rnd() * 360 - 180, R * 0.998);
     } else {
-      // graticule: rings of latitude and longitude
-      const ring = Math.floor(rnd() * 18), a = rnd() * Math.PI * 2;
-      if (ring < 8) { const lat = (ring - 3.5) / 4.5 * (Math.PI / 2); v.set(Math.cos(lat) * Math.cos(a), Math.sin(lat), Math.cos(lat) * Math.sin(a)).multiplyScalar(R); }
-      else { const lon = (ring - 8) / 10 * Math.PI; v.set(Math.cos(a) * Math.cos(lon), Math.sin(a), Math.cos(a) * Math.sin(lon)).multiplyScalar(R); }
+      kind[i] = 0;
+      const q = grid[(i - S - GR) % grid.length]; p = xyz(q[0], q[1], R);
     }
-    base.set([v.x, v.y, v.z], i * 3);
+    base.set(p, i * 3);
   }
-  const origin = centers[0].clone();
+  const o0 = xyz(47.6, -122.3, 1);
   return {
-    caption: ["600 edge sites", "A rollout spreading site by site."],
+    caption: ["600 edge sites", "A rollout spreading out site by site."],
     anim(t, dt, P, I) {
-      const rot = t * 0.12, c = Math.cos(rot), s = Math.sin(rot);
-      const front = (t * 0.32) % 3.9;
+      const rot = t * 0.1 + 0.87, c = Math.cos(rot), s = Math.sin(rot);
+      const front = (t * 0.32) % 3.6;
+      const cl = camera.position.length(), cx = camera.position.x / cl, cy = camera.position.y / cl, cz = camera.position.z / cl;
       for (let i = 0; i < N; i++) {
         const o = i * 3, x = base[o], y = base[o + 1], z = base[o + 2];
-        const ang = Math.acos(Math.max(-1, Math.min(1, (x * origin.x + y * origin.y + z * origin.z) / R)));
+        const ang = Math.acos(Math.max(-1, Math.min(1, (x * o0[0] + y * o0[1] + z * o0[2]) / Math.hypot(x, y, z))));
         const band = Math.exp(-((ang - front) ** 2) * 30);
-        if (site[i]) { const done = ang < front; I[i] = (done ? 0.95 : 0.3) + band * 1.6; const lift = 1 + band * 0.05; P[o] = (x * c - z * s) * lift; P[o + 1] = y * lift; P[o + 2] = (x * s + z * c) * lift; }
-        else { I[i] = 0.07 + band * 0.25; P[o] = x * c - z * s; P[o + 1] = y; P[o + 2] = x * s + z * c; }
+        const X = x * c - z * s, Z = x * s + z * c;
+        P[o] = X; P[o + 1] = y; P[o + 2] = Z;
+        // hide the far side so the continents read as one surface
+        const f = (X * cx + y * cy + Z * cz) / R, face = Math.min(1, Math.max(0, (f + 0.05) / 0.3));
+        if (kind[i] === 1) I[i] = ((ang < front ? 1.0 : 0.32) + band * 1.5) * (0.04 + 0.96 * face);
+        else if (kind[i] === 0) I[i] = (0.24 + band * 0.3) * (0.03 + 0.97 * face);
+        else I[i] = 0.07 * face;
       }
     },
   };
@@ -321,12 +347,16 @@ scenes[1] = (() => {
 
 // 2. Diffusion research: a turbulent volume, split into patches across GPUs, denoising over and over
 scenes[2] = (() => {
-  const H = 1.55, base = new Float32Array(N * 3), patch = new Int32Array(N * 3);
+  const H = 1.55, base = new Float32Array(N * 3), patch = new Int32Array(N * 3), cube = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
     let x = (rnd() * 2 - 1) * H, y = (rnd() * 2 - 1) * H, z = (rnd() * 2 - 1) * H;
     for (let k = 0; k < 14; k++) {   // advect through a swirling field so points gather into vortex sheets
       const vx = Math.sin(y * 1.9 + Math.cos(z * 1.3)), vy = Math.sin(z * 1.7 + Math.cos(x * 1.1)), vz = Math.sin(x * 1.6 + Math.cos(y * 1.4));
       x = Math.max(-H, Math.min(H, x + vx * 0.07)); y = Math.max(-H, Math.min(H, y + vy * 0.07)); z = Math.max(-H, Math.min(H, z + vz * 0.07));
+    }
+    if (i % 14 === 0) {   // a faint bounding cube, so the volume reads as a volume
+      const e = Math.floor(rnd() * 12), u = (rnd() * 2 - 1) * (H + 0.3), a = (e & 1 ? 1 : -1) * (H + 0.3), b = (e & 2 ? 1 : -1) * (H + 0.3), ax = e >> 2;
+      x = ax === 0 ? u : a; y = ax === 1 ? u : ax === 0 ? a : b; z = ax === 2 ? u : b; cube[i] = 1;
     }
     base.set([x, y, z], i * 3);
     patch.set([Math.min(3, Math.floor((x + H) / (H / 2))), Math.min(3, Math.floor((y + H) / (H / 2))), Math.min(3, Math.floor((z + H) / (H / 2)))], i * 3);
@@ -335,9 +365,10 @@ scenes[2] = (() => {
     caption: ["384³ turbulence volume", "Split into patches across GPUs, denoised step by step."],
     anim(t, dt, P, I) {
       const c = Math.pow(0.5 + 0.5 * Math.cos(t * 0.5), 3), sigma = c * 0.7;   // noise level: high, then resolved
-      const gap = 0.05 + 0.1 * (1 - c);
+      const gap = 0.22 + 0.08 * (1 - c);
       for (let i = 0; i < N; i++) {
         const o = i * 3, gpu = patch[o];
+        if (cube[i]) { P[o] = base[o]; P[o + 1] = base[o + 1]; P[o + 2] = base[o + 2]; I[i] = 0.17; continue; }
         P[o] = base[o] + (patch[o] - 1.5) * gap + noise[o] * sigma;
         P[o + 1] = base[o + 1] + (patch[o + 1] - 1.5) * gap + noise[o + 1] * sigma;
         P[o + 2] = base[o + 2] + (patch[o + 2] - 1.5) * gap + noise[o + 2] * sigma;
@@ -578,7 +609,9 @@ scenes[8] = (() => {
 })();
 
 // ---------- rendering ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); }
+catch (e) { canvas.remove(); document.getElementById("caption").remove(); throw e; }   // no WebGL: the page still reads as text
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0x000000, 1);   // bloom amplifies any non-zero clear; the tint is added after output
 const scene = new THREE.Scene();
