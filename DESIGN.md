@@ -32,7 +32,9 @@ The point cloud uses the same pair: azure for dim points, off-white for bright o
 - Section labels (Work, Projects, Open source) are small muted text under a short rule; entries are h3.
 - Motion: points morph over ~1.8 s between scenes; UI transitions under 300 ms, ease-out cubic-bezier(.2,.7,.2,1). Reduced motion slows the cloud and disables smooth scroll.
 - Bloom is low (0.28) so points stay crisp; no glow haze. The canvas clears black and a final pass lifts it to bg, because bloom amplifies a non-zero clear color.
-- Mobile: the cloud sits dimmed behind the text, captions hidden, top nav stays.
+- Hero is deliberately bare: name, "CS @ Cornell · ex-AWS", links, anchored bottom-left. Clicking the model sends a token.
+- Copy is plain and short; no slogans.
+- Mobile: the cloud shows above the hero and dims behind later text; captions hidden, top nav stays.
 
 ## Slop audit (2026-12-06)
 Removed: Instrument Serif + Geist, an indigo-band blue (#5B8CFF, hue ~264), pure #000, bloom haze, blue eyebrow kickers, dot nav, an identical template per section.

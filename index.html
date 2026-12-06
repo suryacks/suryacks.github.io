@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surya Chandrakasan</title>
-<meta name="description" content="Surya Chandrakasan. Cornell CS, ex-AWS. I make big models run on small computers.">
+<meta name="description" content="Surya Chandrakasan. CS @ Cornell, ex-AWS. ML inference and systems.">
 <meta name="theme-color" content="#0B0E13">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
@@ -50,11 +50,10 @@ main a, main form, main p, main h1, main h2, main h3, main table, main li{pointe
 
 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
   padding:14vh clamp(22px,6vw,96px);max-width:min(600px,47vw)}
-.hero{max-width:min(680px,54vw)}
-h1{font:500 var(--t4)/1.0 var(--display);letter-spacing:-.02em;margin:0 0 24px}
-.tagline{font-size:var(--t1);line-height:1.4;color:var(--fg);margin:0 0 10px;max-width:22em}
-.sub{color:var(--muted);margin:0 0 36px;max-width:34em}
-h2{font:500 var(--t-1)/1 var(--body);color:var(--muted);margin:0 0 56px;padding-top:14px;border-top:1px solid var(--border);max-width:260px}
+.hero{max-width:min(680px,54vw);justify-content:flex-end;padding-bottom:16vh}
+h1{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:34em}
+h2{font:500 var(--t-1)/1 var(--body);color:var(--muted);margin:0 0 40px;padding-top:14px;border-top:1px solid var(--border);max-width:260px}
 h3{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 12px}
 .role{color:var(--muted);margin:0 0 26px}
 .role time{display:block;color:var(--faint);font-size:15px}
@@ -68,16 +67,6 @@ p{margin:0 0 16px;max-width:36em}
 
 .links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px}
 
-.prompt{display:flex;gap:10px;align-items:center;max-width:440px;border-bottom:1px solid var(--faint);padding:4px 0}
-.prompt input{flex:1;min-width:0;background:none;border:0;color:var(--fg);font:inherit;font-size:16px;padding:8px 0}
-.prompt input::placeholder{color:var(--faint)}
-.prompt input:focus{outline:none}
-.prompt:focus-within{border-color:var(--accent)}
-.prompt button{font:500 15px var(--body);color:var(--bg);background:var(--fg);border:0;border-radius:4px;padding:7px 16px;cursor:pointer;min-height:34px;transition:background .15s var(--ease)}
-.prompt button:hover{background:var(--accent)}
-.prompt button:active{transform:translateY(1px)}
-.prompt-label{display:block;font-size:var(--t-1);color:var(--muted);margin:0 0 4px}
-.readout{margin:12px 0 0;font-size:var(--t-1);color:var(--muted);min-height:1.5em;font-variant-numeric:tabular-nums}
 
 .prs{list-style:none;margin:0;padding:0;max-width:540px}
 .prs li{display:flex;justify-content:space-between;gap:24px;padding:13px 0;border-top:1px solid var(--border);font-size:16px}
@@ -91,8 +80,8 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
 
 @media(max-width:820px){
   section{max-width:none;min-height:auto;padding:22vh 22px 8vh}
-  .hero{max-width:none;min-height:100vh;padding-top:0}
-  .veil{background:linear-gradient(180deg, oklch(0.15 0.012 245 / .35) 0%, oklch(0.15 0.012 245 / .82) 100%)}
+  .hero{max-width:none;min-height:100svh;padding-top:0;padding-bottom:12vh}
+  .veil{background:linear-gradient(180deg, oklch(0.15 0.012 245 / 0) 0%, oklch(0.15 0.012 245 / .15) 38%, oklch(0.15 0.012 245 / .85) 66%)}
   .top{padding:16px 22px}
   .top .me{display:none}
   .top nav{gap:18px;font-size:14px}
@@ -124,18 +113,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
 <main>
   <section class="hero" data-scene="0" id="top">
     <h1>Surya Chandrakasan</h1>
-    <p class="tagline">I make big models run on small computers.</p>
-    <p class="sub">CS at Cornell, SDE intern at AWS this past summer. I work on ML inference and systems: GPU kernels, quantization, and getting large models onto small hardware.</p>
-    <form class="prompt" id="prompt" autocomplete="off">
-      <label for="tok" class="sr">Send words through the model on the right</label>
-      <input id="tok" maxlength="80" placeholder="Type a prompt, watch it route through the experts">
-      <button type="submit">Run</button>
-    </form>
-    <p class="readout" id="readout" aria-live="polite"></p>
-  </section>
-
-  <section data-scene="0" id="about">
-    <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
+    <p class="sub">CS @ Cornell · ex-AWS</p>
     <p class="links">
       <a href="mailto:surya.cks@gmail.com">Email</a>
       <a href="https://github.com/suryacks">GitHub</a>
@@ -149,7 +127,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
     <h2>Work</h2>
     <h3>Amazon Web Services</h3>
     <p class="role">Software Development Engineer Intern <time>May to Aug 2026</time></p>
-    <p>A validation platform, run by an AI agent, that gates OS rollouts across the edge fleet, and a virtualized sandbox that reproduces physical constraints like CPU pinning and NUMA boundaries.</p>
+    <p>An agent-run validation platform that gates OS rollouts across the edge fleet, and a sandbox that reproduces CPU pinning and NUMA constraints.</p>
     <table class="spec"><tbody>
       <tr><th>Edge sites covered</th><td>600+</td></tr>
       <tr><th>Endpoints · test categories</th><td>25+ · 31</td></tr>
@@ -160,7 +138,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
   <section data-scene="2" id="diffusion">
     <h3>Cornell, ML systems research</h3>
     <p class="role">With Prof. Jianxun Wang <time>Sep 2026 to now</time></p>
-    <p>Multi-GPU inference for scaling generative diffusion models: patch-based diffusion for turbulence volumes on NERSC Perlmutter.</p>
+    <p>Multi-GPU inference for diffusion models. Patch-based diffusion for turbulence volumes on NERSC Perlmutter.</p>
     <table class="spec"><tbody>
       <tr><th>Volume</th><td>384³</td></tr>
       <tr><th>Machine</th><td>Perlmutter</td></tr>
@@ -170,7 +148,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
   <section data-scene="3" id="rl">
     <h3>Cornell, reinforcement learning research</h3>
     <p class="role">With Prof. Jim Dai <time>Feb 2026 to now</time></p>
-    <p>A stochastic routing simulator, and PPO agents with action masking that keep cross-node throughput steady under high-variance load.</p>
+    <p>A stochastic routing simulator and PPO agents with action masking for cross-node throughput under bursty load.</p>
     <table class="spec"><tbody>
       <tr><th>Events per episode</th><td>100,000+</td></tr>
       <tr><th>Throughput stability</th><td>+32%</td></tr>
@@ -180,7 +158,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
   <section data-scene="4" id="cev">
     <h3>Cornell Electric Vehicles</h3>
     <p class="role">ML engineer, perception <time>Oct 2025 to 2026</time></p>
-    <p>A CUDA and TensorRT perception pipeline on a Jetson Orin, turning stereo camera feeds into point clouds, plus lane segmentation with a per-lane occupancy grid for the navigation policy.</p>
+    <p>Stereo perception on a Jetson Orin with CUDA and TensorRT, and lane segmentation with a per-lane occupancy grid.</p>
     <table class="spec"><tbody>
       <tr><th>Point cloud rate</th><td>60+ FPS</td></tr>
       <tr><th>Latency budget</th><td>15 ms</td></tr>
@@ -191,7 +169,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
   <section data-scene="5" id="rag">
     <h3>Investcorp ESG and QuickFi</h3>
     <p class="role">ML and backend engineer, via GenAI @ Cornell <time>Sep 2025 to May 2026</time></p>
-    <p>An async ETL pipeline sharding documents into PostgreSQL and Pinecone, a retrieval agent with tiered access control, and event-driven queues for underwriting.</p>
+    <p>Document ETL into PostgreSQL and Pinecone, a retrieval agent with tiered access control, and event-driven queues for underwriting.</p>
     <table class="spec"><tbody>
       <tr><th>Pages indexed</th><td>100,000+</td></tr>
       <tr><th>PDFs a day</th><td>5,000+</td></tr>
@@ -202,8 +180,8 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
   <section data-scene="6" id="projects">
     <h2>Projects</h2>
     <h3>pios</h3>
-    <p class="role">A bare-metal Rust OS that runs a 26B-parameter model on a Raspberry Pi 5</p>
-    <p>A no_std inference engine with my own 2-bit codebook quantization and NEON int8 kernels, matching llama.cpp token for token. Decode is bound by memory bandwidth, so the work is bytes per token. The OS has its own SD card and Wi-Fi drivers, no Linux.</p>
+    <p class="role">Bare-metal Rust OS that runs a 26B model on a Raspberry Pi 5</p>
+    <p>no_std inference engine with 2-bit codebook quantization and NEON int8 kernels. Matches llama.cpp token for token. Own SD card and Wi-Fi drivers, no Linux.</p>
     <table class="spec"><tbody>
       <tr><th>Model in RAM</th><td>27.8 GB → 8 GB</td></tr>
       <tr><th>Decode</th><td>2.16 → 2.6 tok/s</td></tr>
@@ -212,8 +190,8 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
 
   <section data-scene="7" id="quadruped">
     <h3>Autonomous quadruped</h3>
-    <p class="role">A walking robot that sees in depth</p>
-    <p>I designed, printed and wired a servo-driven quadruped, then gave it eyes: monocular depth on a Raspberry Pi 5 and a Coral Edge TPU over a custom PCIe bridge, feeding object detection and path planning.</p>
+    <p class="role">Designed, printed and wired from scratch</p>
+    <p>Monocular depth on a Raspberry Pi 5 and Coral Edge TPU over a custom PCIe bridge, feeding object detection and path planning.</p>
     <table class="spec"><tbody>
       <tr><th>Depth model</th><td>int8 MiDaS</td></tr>
       <tr><th>Frame rate</th><td>30+ FPS</td></tr>
@@ -232,7 +210,7 @@ footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var
     </ul>
   </section>
 </main>
-<footer>Ithaca, NY</footer>
+<footer>Ithaca, NY · open to 2027 internships</footer>
 
 <p class="caption" id="caption" aria-live="polite"></p>
 
@@ -279,7 +257,7 @@ scenes[0] = (() => {
   const route = (k, l) => { const a = Math.floor(hash(k.seed + l * 12.9898 + k.lap * 78.233) * E); let b = Math.floor(hash(k.seed * 1.7 + l * 4.1 + k.lap * 3.3) * E); if (b === a) b = (a + 1) % E; return [a, b]; };
   let ambient = 1.5;
   return {
-    caption: ["A mixture-of-experts model", "Each token picks 2 of 16 experts at every layer, then loops around again."],
+    caption: ["Mixture of experts", "Each token picks 2 of 16 experts per layer. Click to send one."],
     spawn(word) { let s = 7; for (const c of word || String(Math.random())) s = (s * 31 + c.charCodeAt(0)) % 100003; tokens.push({ t: 0, lap: 0, layer: -1, seed: s, word, sp: 0.09 + (s % 5) * 0.004 }); },
     tokens,
     anim(t, dt, P, I, onRoute) {
@@ -326,7 +304,7 @@ scenes[1] = (() => {
   }
   const origin = centers[0].clone();
   return {
-    caption: ["600 edge sites", "An OS rollout spreads site by site, gated by the validation platform."],
+    caption: ["600 edge sites", "A rollout spreading site by site."],
     anim(t, dt, P, I) {
       const rot = t * 0.12, c = Math.cos(rot), s = Math.sin(rot);
       const front = (t * 0.32) % 3.9;
@@ -354,7 +332,7 @@ scenes[2] = (() => {
     patch.set([Math.min(3, Math.floor((x + H) / (H / 2))), Math.min(3, Math.floor((y + H) / (H / 2))), Math.min(3, Math.floor((z + H) / (H / 2)))], i * 3);
   }
   return {
-    caption: ["A 384³ turbulence volume", "Split into patches across four GPUs, denoised from noise step by step."],
+    caption: ["384³ turbulence volume", "Split into patches across GPUs, denoised step by step."],
     anim(t, dt, P, I) {
       const c = Math.pow(0.5 + 0.5 * Math.cos(t * 0.5), 3), sigma = c * 0.7;   // noise level: high, then resolved
       const gap = 0.05 + 0.1 * (1 - c);
@@ -382,7 +360,7 @@ scenes[3] = (() => {
     else { kind[i] = 1; id[i] = Math.floor(rnd() * edges.length); s0[i] = rnd(); base.set([gauss() * 0.012, gauss() * 0.012, gauss() * 0.012], i * 3); }
   }
   return {
-    caption: ["A stochastic routing network", "Packets move between nodes; the agent learns where to send them."],
+    caption: ["Routing network", "Packets between nodes; the agent learns where to send them."],
     anim(t, dt, P, I) {
       for (let i = 0; i < N; i++) {
         const o = i * 3;
@@ -419,7 +397,7 @@ scenes[4] = (() => {
     }
   }
   return {
-    caption: ["Stereo depth to point cloud", "Lanes, cars and free space, 60+ frames a second."],
+    caption: ["Stereo point cloud", "Lanes, cars and free space."],
     anim(t, dt, P, I) {
       const scan = Z1 - ((t * 2.6) % RZ);
       for (let i = 0; i < N; i++) {
@@ -447,7 +425,7 @@ scenes[5] = (() => {
     flow[i] = rnd() < 0.35 ? 1 : 0;
   }
   return {
-    caption: ["Pages to vectors", "Documents are parsed, chunked and embedded, then retrieved by meaning."],
+    caption: ["Pages to vectors", "Documents chunked, embedded and clustered."],
     anim(t, dt, P, I) {
       for (let i = 0; i < N; i++) {
         const o = i * 3;
@@ -475,7 +453,7 @@ scenes[6] = (() => {
     base.set([(c / (cols - 1) - 0.5) * 4.2, (lvl[i] - 1.5) * 0.11, (r / (rows - 1) - 0.5) * 3.0], i * 3);
   }
   return {
-    caption: ["A 2-bit weight matrix", "Four levels per weight. Each token streams every row from RAM, so bandwidth sets the speed."],
+    caption: ["2-bit weight matrix", "Every token streams every row from RAM."],
     anim(t, dt, P, I) {
       const head = (t * rows * 0.32) % (rows + 12) - 6;
       for (let i = 0; i < N; i++) {
@@ -525,7 +503,7 @@ scenes[7] = (() => {
   const legs = hips.map(() => ({ kx: 0, ky: 0, t1: 0, t2: 0 }));
   const SPAN = 8;
   return {
-    caption: ["The quadruped I built", "3D-printed and servo-driven, with a Pi 5 and Coral TPU on its back. It trots while mapping depth ahead."],
+    caption: ["Quadruped", "Trotting, with its depth camera lighting the floor ahead."],
     anim(t, dt, P, I) {
       const w = 4.6, p0 = t * w, stride = 0.3;
       const speed = (2 * stride) / (Math.PI / w);   // floor speed matches the stance foot
@@ -587,7 +565,7 @@ scenes[8] = (() => {
     }
   }
   return {
-    caption: ["A warp-level reduction", "32 lanes fold into one with shuffles instead of shared memory."],
+    caption: ["Warp reduction", "32 lanes fold into one with shuffles."],
     anim(t, dt, P, I) {
       const pulse = (t * 1.3) % 7 - 0.5;
       for (let i = 0; i < N; i++) {
@@ -648,8 +626,8 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2);
   camera.aspect = w / h;
-  camera.position.setLength(narrow() ? 15 : 11);
-  if (!narrow()) camera.setViewOffset(w, h, -w * 0.2, 0, w, h); else camera.setViewOffset(w, h, 0, -h * 0.12, w, h);
+  camera.position.setLength(narrow() ? 17 : 11);
+  if (!narrow()) camera.setViewOffset(w, h, -w * 0.2, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize); resize();
@@ -661,7 +639,7 @@ let ripple = { at: new THREE.Vector3(), t: -10 };
 canvas.addEventListener("pointermove", (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
 canvas.addEventListener("pointerleave", () => ndc.set(9, 9));
 let downAt = 0; canvas.addEventListener("pointerdown", () => { downAt = performance.now(); });
-canvas.addEventListener("pointerup", () => { if (performance.now() - downAt < 220 && mouse.x < 100) { ripple = { at: mouse.clone(), t: time }; } });
+canvas.addEventListener("pointerup", () => { if (performance.now() - downAt < 220 && mouse.x < 100) { ripple = { at: mouse.clone(), t: time }; if (cur === 0) scenes[0].spawn("click" + time); } });
 
 // ---------- scroll: which section is in the middle of the screen ----------
 const sections = [...document.querySelectorAll("section[data-scene]")];
@@ -681,16 +659,8 @@ function show(k) {
 const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) show(+e.target.dataset.scene); }, { rootMargin: "-45% 0px -45% 0px" });
 sections.forEach((s) => io.observe(s));
 
-// hero prompt
-let ran = 0, routed = 0;
-const readout = document.getElementById("readout"), form = document.getElementById("prompt"), input = document.getElementById("tok");
-const say = () => { readout.textContent = ran ? `${ran} token${ran > 1 ? "s" : ""} run, ${routed} expert calls so far` : ""; };
-form.addEventListener("submit", (ev) => {
-  ev.preventDefault();
-  const words = (input.value.trim() || "hello world").split(/\s+/).slice(0, 12);
-  words.forEach((w, i) => setTimeout(() => { scenes[0].spawn(w); ran++; say(); }, i * 320));
-  input.value = "";
-});
+let routed = 0;
+const say = () => {};
 
 // initial shape
 scenes[0].anim(0, 0, target, tI, () => {}); pos.set(target); from.set(target);
