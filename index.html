@@ -5,68 +5,135 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Surya Chandrakasan</title>
 <meta name="description" content="Surya Chandrakasan. Cornell CS, ex-AWS. I make big models run on small computers.">
+<meta name="theme-color" content="#082419">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#111;--soft:#666;--line:#e6e6e6;--link:#111}
-@media(prefers-color-scheme:dark){:root{--ink:#eaeaea;--soft:#9a9a9a;--line:#2a2a2a;--link:#eaeaea}body{background:#111}}
+:root{
+  --mask:#0E3B2C;     /* solder-mask green */
+  --deep:#082419;     /* board shadow */
+  --silk:#E9EDE3;     /* silkscreen */
+  --silk-soft:#A9BBAE;
+  --gold:#D9B44A;     /* gold pad */
+  --signal:#8FE3C4;   /* active token */
+  --trace:#1E5A44;
+}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:620px;margin:0 auto;padding:72px 24px 96px}
-h1{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--soft);margin:0 0 28px}
-h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:48px 0 14px}
-p{margin:0 0 14px}
-a{color:var(--link);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{text-decoration-color:currentColor}
+html{background:var(--deep)}
+body{margin:0;color:var(--silk);background:var(--deep);
+  font:17px/1.7 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--silk);text-decoration:underline;text-decoration-color:var(--trace);text-underline-offset:4px;text-decoration-thickness:2px}
+a:hover{text-decoration-color:var(--gold)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* hero: the model, running */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;
+  background:radial-gradient(120% 90% at 60% 40%, var(--mask) 0%, var(--deep) 70%)}
+#ring{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#ring:active{cursor:grabbing}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top right, rgba(8,36,25,.92) 0%, rgba(8,36,25,.55) 32%, rgba(8,36,25,0) 60%)}
+.hero-copy{z-index:1;position:absolute;left:clamp(20px,6vw,88px);bottom:clamp(28px,8vh,88px);max-width:560px;pointer-events:none}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(44px,7.4vw,104px);
+  line-height:.92;letter-spacing:-.035em;margin:0 0 18px}
+.tagline{font-size:clamp(18px,2vw,22px);margin:0 0 22px}
+.prompt{pointer-events:auto;display:flex;gap:10px;align-items:center;max-width:440px;
+  background:rgba(8,36,25,.72);border:1.5px solid var(--trace);border-radius:6px;padding:6px 6px 6px 14px;backdrop-filter:blur(6px)}
+.prompt input{flex:1;min-width:0;background:none;border:0;color:var(--silk);font:inherit;font-size:16px;padding:6px 0}
+.prompt input::placeholder{color:var(--silk-soft)}
+.prompt input:focus{outline:none}
+.prompt:focus-within{border-color:var(--gold)}
+.prompt button{font:700 15px "Atkinson Hyperlegible",sans-serif;color:var(--deep);background:var(--gold);border:0;border-radius:4px;padding:8px 14px;cursor:pointer}
+.readout{margin:12px 0 0;font-size:14px;color:var(--silk-soft);min-height:1.5em}
+.hint{z-index:1;position:absolute;right:clamp(20px,4vw,48px);top:clamp(24px,5vh,48px);font-size:14px;color:var(--silk-soft);max-width:230px;text-align:right;margin:0}
+@media(max-width:720px){.hint{display:none}}
+
+/* content */
+main{max-width:680px;padding:96px clamp(20px,6vw,88px) 120px}
+.intro p{font-size:20px;line-height:1.65;margin:0 0 18px}
+h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:30px;letter-spacing:-.02em;margin:88px 0 20px}
+h2 small{display:block;font:400 16px/1.5 "Atkinson Hyperlegible",sans-serif;color:var(--silk-soft);letter-spacing:0;margin-top:6px}
+p{margin:0 0 16px}
 ul{list-style:none;margin:0;padding:0}
-.items li{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-top:1px solid var(--line)}
-.items li:last-child{border-bottom:1px solid var(--line)}
-.items .meta{color:var(--soft);white-space:nowrap;font-size:14px;padding-top:1px}
-.links{display:flex;flex-wrap:wrap;gap:6px 18px}
-.num{font-variant-numeric:tabular-nums}
-footer{color:var(--soft);font-size:13px;margin-top:56px}
-@media(max-width:520px){main{padding-top:48px}.items li{flex-direction:column;gap:0}}
+.items li{display:grid;grid-template-columns:1fr auto;gap:6px 24px;padding:16px 0;border-top:1.5px solid var(--trace)}
+.items li:last-child{border-bottom:1.5px solid var(--trace)}
+.items .meta{color:var(--silk-soft);font-size:15px;white-space:nowrap}
+.items b{color:var(--gold);font-weight:700}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:28px 0 28px}
+.figures div{border-left:3px solid var(--gold);padding-left:14px}
+.figures strong{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+.figures span{font-size:15px;color:var(--silk-soft)}
+.note{color:var(--silk-soft);font-size:15px;margin-top:18px}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px}
+footer{color:var(--silk-soft);font-size:14px;margin-top:96px}
+@media(max-width:560px){.items li{grid-template-columns:1fr}.figures{grid-template-columns:1fr;gap:14px}.intro p{font-size:18px}}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
 </head>
 <body>
-<main>
-  <h1>Surya Chandrakasan</h1>
-  <p class="sub">CS at Cornell, SDE intern at AWS this past summer. I make big models run on small computers.</p>
 
-  <p>Right now I'm running a 26B-parameter language model on a Raspberry Pi 5 with 8 GB of RAM, on an operating system and inference engine I wrote from scratch in Rust. No Linux underneath. It matches llama.cpp token for token.</p>
-  <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
-  <p class="links">
-    <a href="mailto:surya.cks@gmail.com">Email</a>
-    <a href="https://github.com/suryacks">GitHub</a>
-    <a href="https://www.linkedin.com/in/suryacks">LinkedIn</a>
-    <a href="https://x.com/suryabuild">X</a>
-    <a href="resume.pdf">Resume</a>
-  </p>
+<header class="hero">
+  <canvas id="ring" aria-label="A 3D drawing of a looped mixture-of-experts model. Tokens travel around a ring of layers and light up two experts at each layer. Drag to rotate it; type in the box below to send your own tokens."></canvas>
+  <div class="hero-copy">
+    <h1>Surya<br>Chandrakasan</h1>
+    <p class="tagline">I make big models run on small computers.</p>
+    <form class="prompt" id="prompt" autocomplete="off">
+      <label for="tok" class="sr">Send words through the model</label>
+      <input id="tok" maxlength="80" placeholder="Type a prompt to run it">
+      <button type="submit">Run</button>
+    </form>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </div>
+  <p class="hint">A looped mixture-of-experts. Each token picks 2 experts per layer, then goes around again. Drag to turn it.</p>
+</header>
+
+<main>
+  <section class="intro">
+    <p>CS at Cornell, SDE intern at AWS this past summer. Right now I'm running a 26B-parameter language model on a Raspberry Pi 5 with 8 GB of RAM, on an operating system and inference engine I wrote from scratch in Rust. No Linux underneath. It matches llama.cpp token for token.</p>
+    <p>I'm looking for an internship in ML inference or AI infrastructure for spring or summer 2027, and I'm open to taking a semester off for the right team.</p>
+    <p class="links">
+      <a href="mailto:surya.cks@gmail.com">Email</a>
+      <a href="https://github.com/suryacks">GitHub</a>
+      <a href="https://www.linkedin.com/in/suryacks">LinkedIn</a>
+      <a href="https://x.com/suryabuild">X</a>
+      <a href="resume.pdf">Resume</a>
+    </p>
+  </section>
 
   <h2>Experience</h2>
   <ul class="items">
-    <li><span><b>Amazon Web Services</b>, SDE intern. Built an AI-agent-run validation platform (25+ endpoints, 31 test categories) that gates OS rollouts across 600+ edge sites, and a sandbox that reproduces hardware constraints like CPU pinning and NUMA, making fleet-wide deployments 40% faster.</span><span class="meta">summer 2026</span></li>
-    <li><span><b>Cornell</b>, ML systems research. Multi-GPU inference for generative diffusion models on NERSC Perlmutter.</span><span class="meta">now</span></li>
-    <li><span><b>Cornell Electric Vehicles</b>, perception. CUDA and TensorRT on a Jetson Orin, 60+ FPS within a 15 ms budget.</span><span class="meta">now</span></li>
+    <li><span><b>Amazon Web Services</b>, SDE intern. Built an AI-agent-run validation platform (25+ endpoints, 31 test categories) that gates OS rollouts across 600+ edge sites, and a sandbox that reproduces hardware constraints like CPU pinning and NUMA, making fleet-wide deployments 40% faster.</span><span class="meta">Summer 2026</span></li>
+    <li><span><b>Cornell</b>, ML systems research. Multi-GPU inference for generative diffusion models on NERSC Perlmutter.</span><span class="meta">Now</span></li>
+    <li><span><b>Cornell Electric Vehicles</b>, perception. CUDA and TensorRT on a Jetson Orin, 60+ FPS within a 15 ms budget.</span><span class="meta">Now</span></li>
   </ul>
 
-  <h2>pios</h2>
-  <p>A bare-metal kernel and no_std inference engine for the Pi 5 that runs Inkling 2 Mini, a 26.4B looped mixture-of-experts model.</p>
+  <h2>pios<small>A bare-metal kernel and no_std inference engine for the Pi 5 that runs Inkling 2 Mini, a 26.4B looped mixture-of-experts model. It's the ring at the top of this page.</small></h2>
+  <div class="figures">
+    <div><strong>7.78 GB</strong><span>the whole model, down from 27.8 GB, in my 2-bit codebook format</span></div>
+    <div><strong>8.4172</strong><span>perplexity, against llama.cpp's 8.4185</span></div>
+    <div><strong>11.4 GB/s</strong><span>the Pi's memory bandwidth, the real budget for decode</span></div>
+  </div>
   <ul class="items">
-    <li><span>The original weights are 27.8 GB and the smallest public quant is 10.3 GB. I wrote a 2-bit codebook format that gets the whole model to 7.78 GB, so it fits in RAM.</span></li>
-    <li><span>Correct before fast: perplexity 8.4172 against llama.cpp's 8.4185, and identical greedy output.</span></li>
+    <li><span>The smallest public quant is 10.3 GB, too big for 8 GB of RAM. The codebook format gets the whole model to 7.78 GB.</span></li>
+    <li><span>Correct before fast: identical greedy output to llama.cpp.</span></li>
     <li><span>Kernel: MMU, all four cores, SD driver with DMA, FAT32. Engine: GGUF loader, tokenizer, forward pass, int8 NEON kernels.</span></li>
-    <li><span>Decode is memory-bound, so the work is about bytes per token against the Pi's 11.4 GB/s.</span></li>
+    <li><span>Decode is memory-bound, so the work is about bytes per token against that 11.4 GB/s.</span></li>
   </ul>
-  <p style="margin-top:14px;color:var(--soft);font-size:14px">The repo is private for now. Happy to walk through it.</p>
+  <p class="note">The repo is private for now. Happy to walk through it.</p>
 
   <h2>Open source</h2>
   <ul class="items">
-    <li><a href="https://github.com/luminal-ai/luminal/pull/713">Luminal: fold CUDA reductions across warp lanes, up to 20x faster</a><span class="meta">merged</span></li>
-    <li><a href="https://github.com/luminal-ai/luminal/pull/718">Luminal: split outer-axis reductions across block slices</a><span class="meta">in review</span></li>
-    <li><a href="https://github.com/vllm-project/vllm/pull/71897">vLLM: keep Ergo whitespace before tool calls when streaming</a><span class="meta">in review</span></li>
-    <li><a href="https://github.com/sgl-project/sglang/pull/54607">SGLang: batch-invariant addmm with beta, alpha and broadcast bias</a><span class="meta">in review</span></li>
-    <li><a href="https://github.com/cactus-compute/cactus/pull/216">Cactus: read 1.5-bit codes at their own stride in the integer GEMV</a><span class="meta">in review</span></li>
-    <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span class="meta">merged</span></li>
+    <li><a href="https://github.com/luminal-ai/luminal/pull/713">Luminal: fold CUDA reductions across warp lanes, up to 20x faster</a><span class="meta">Merged</span></li>
+    <li><a href="https://github.com/luminal-ai/luminal/pull/718">Luminal: split outer-axis reductions across block slices</a><span class="meta">In review</span></li>
+    <li><a href="https://github.com/vllm-project/vllm/pull/71897">vLLM: keep Ergo whitespace before tool calls when streaming</a><span class="meta">In review</span></li>
+    <li><a href="https://github.com/sgl-project/sglang/pull/54607">SGLang: batch-invariant addmm with beta, alpha and broadcast bias</a><span class="meta">In review</span></li>
+    <li><a href="https://github.com/cactus-compute/cactus/pull/216">Cactus: read 1.5-bit codes at their own stride in the integer GEMV</a><span class="meta">In review</span></li>
+    <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span class="meta">Merged</span></li>
   </ul>
 
   <h2>Other projects</h2>
@@ -76,5 +143,139 @@ footer{color:var(--soft);font-size:13px;margin-top:56px}
 
   <footer>Ithaca, NY</footer>
 </main>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const canvas = document.getElementById("ring");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const small = innerWidth < 720;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x082419, 10, 24);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+camera.position.set(0, 6.2, 11.5);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableZoom = false; controls.enablePan = false; controls.enableDamping = true;
+controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.35;
+controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.35;
+
+scene.add(new THREE.HemisphereLight(0xe9ede3, 0x082419, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 8, 6); scene.add(key);
+
+// Layers on a loop; each layer is a radial row of expert chips.
+const L = small ? 24 : 36, E = small ? 8 : 12, R = 4.4, chip = 0.17, gap = 0.235;
+const levels = [0x123f30, 0x1e5a44, 0x3f7d63, 0x7fa894];  // 2-bit codebook: four shades
+const gold = new THREE.Color(0xd9b44a);
+const chips = new THREE.InstancedMesh(new THREE.BoxGeometry(chip * 0.95, chip * 0.55, chip * 0.95),
+  new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.15 }), L * E);
+const base = [], heat = new Float32Array(L * E), color = new THREE.Color(), m4 = new THREE.Matrix4();
+for (let l = 0; l < L; l++) {
+  const a = (l / L) * Math.PI * 2;
+  for (let e = 0; e < E; e++) {
+    const r = R - ((E - 1) / 2) * gap + e * gap;
+    base.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, a, lvl: new THREE.Color(levels[(l * 7 + e * 3 + ((l * e) % 5)) % 4]) });
+  }
+}
+scene.add(chips);
+
+// The board: a ring with gold edge traces
+const inner = R - E * gap * 0.62, outer = R + E * gap * 0.62;
+const board = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 128),
+  new THREE.MeshStandardMaterial({ color: 0x0e3b2c, roughness: 0.9, side: THREE.DoubleSide }));
+board.rotation.x = -Math.PI / 2; board.position.y = -0.07; scene.add(board);
+for (const rr of [inner, outer]) {
+  const c = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.012, 6, 160), new THREE.MeshBasicMaterial({ color: 0xd9b44a }));
+  c.rotation.x = Math.PI / 2; c.position.y = -0.05; scene.add(c);
+}
+
+// Tokens: glowing beads that travel the loop
+const tokGeo = new THREE.SphereGeometry(0.13, 20, 14);
+const tokens = [];
+function spawn(word) {
+  const m = new THREE.Mesh(tokGeo, new THREE.MeshBasicMaterial({ color: word ? 0x8fe3c4 : 0x5fae92 }));
+  m.add(new THREE.PointLight(0x8fe3c4, word ? 2.4 : 1.2, 2.4));
+  scene.add(m);
+  let seed = 0; for (const c of word || String(Math.random())) seed = (seed * 31 + c.charCodeAt(0)) % 100003;
+  tokens.push({ m, t: 0, lap: 0, layer: -1, speed: 0.11 + (seed % 7) * 0.003, word, seed });
+}
+// Router: the word, the layer and the loop pick the top-2 experts (same word, same path)
+const hash = (x) => { x = Math.sin(x) * 43758.5453; return x - Math.floor(x); };
+function route(tok, l) {
+  const a = Math.floor(hash(tok.seed + l * 12.9898 + tok.lap * 78.233) * E);
+  let b = Math.floor(hash(tok.seed * 1.7 + l * 4.1 + tok.lap * 3.3) * E);
+  if (b === a) b = (a + 1) % E;
+  return [a, b];
+}
+
+const LAPS = 2; // looped model: each token goes around twice
+let ran = 0, routed = 0;
+const readout = document.getElementById("readout");
+const say = () => { readout.textContent = ran ? `${ran} token${ran > 1 ? "s" : ""} run, ${routed} expert calls so far` : ""; };
+
+const form = document.getElementById("prompt"), input = document.getElementById("tok");
+form.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const words = (input.value.trim() || "hello from a pi").split(/\s+/).slice(0, 12);
+  words.forEach((w, i) => setTimeout(() => { spawn(w); ran++; say(); wake(); }, i * 380));
+  input.value = "";
+});
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.position.setLength(w < 720 ? 22 : 13.2);
+  // keep the ring clear of the name: push it right on wide screens, up on narrow ones
+  if (w >= 720) camera.setViewOffset(w, h, -w * 0.17, h * 0.04, w, h);
+  else camera.setViewOffset(w, h, 0, h * 0.17, w, h);
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+
+let ambient = 2, running = false, visible = true;
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!reduce && (ambient += dt) > 2.6 && tokens.length < 3) { ambient = 0; spawn(""); }
+
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const k = tokens[i];
+    k.t += dt * k.speed;
+    if (k.t >= 1) { k.t -= 1; k.lap++; }
+    if (k.lap >= LAPS) { scene.remove(k.m); tokens.splice(i, 1); continue; }
+    const a = k.t * Math.PI * 2;
+    k.m.position.set(Math.cos(a) * R, 0.38, Math.sin(a) * R);
+    const l = Math.floor(k.t * L);
+    if (l !== k.layer) {
+      k.layer = l;
+      for (const e of route(k, l)) heat[l * E + e] = 1;
+      if (k.word) { routed += 2; say(); }
+    }
+  }
+  let hot = false;
+  for (let i = 0; i < L * E; i++) {
+    const b = base[i], h = heat[i];
+    if (h > 0) { heat[i] = Math.max(0, h - dt * 0.9); hot = true; }
+    m4.makeRotationY(-b.a); m4.setPosition(b.x, h * 0.55, b.z);
+    chips.setMatrixAt(i, m4);
+    color.copy(b.lvl); if (h > 0) color.lerp(gold, Math.min(1, h * 1.4));
+    chips.setColorAt(i, color);
+  }
+  chips.instanceMatrix.needsUpdate = true; chips.instanceColor.needsUpdate = true;
+  const moving = controls.update();
+  renderer.render(scene, camera);
+  // keep animating while visible; with reduced motion, only while something is happening
+  if (visible && (!reduce || tokens.length || hot || moving)) requestAnimationFrame(frame);
+  else running = false;
+}
+function wake() { if (!running && visible) { running = true; clock.getDelta(); requestAnimationFrame(frame); } }
+new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); }).observe(canvas);
+controls.addEventListener("change", wake);
+wake();
+</script>
 </body>
 </html>
