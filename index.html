@@ -836,7 +836,7 @@ scenes[8] = (() => {
   };
 })();
 
-// 9. CS 5470: 128 experts spread over 4 GPUs. a few hot experts overload one GPU in each layer;
+// 9. MoE serving: 128 experts spread over 4 GPUs. a few hot experts overload one GPU in each layer;
 // EPLB measures the load and reshuffles experts so every GPU gets about the same work
 scenes[9] = (() => {
   const G = 4, E = 128, PER = 32, GX = [-2.4, -0.8, 0.8, 2.4], GY = -1.25;
