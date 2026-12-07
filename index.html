@@ -36,7 +36,7 @@
 *{box-sizing:border-box}
 html{background:var(--bg);scroll-behavior:smooth}
 body{margin:0;color:var(--fg);background:var(--bg);font:400 var(--t0)/1.65 var(--body);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
-a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color .15s var(--ease)}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklch, var(--accent) 55%, var(--faint));text-underline-offset:4px;text-decoration-thickness:1px;transition:text-decoration-color .15s var(--ease)}
 a:hover{text-decoration-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -64,7 +64,7 @@ section{min-height:100vh;display:flex;flex-direction:column;justify-content:cent
 .hero{max-width:min(680px,54vw);justify-content:flex-end;padding-bottom:16vh}
 h1{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 28px;max-width:34em}
-h2{font:500 var(--t-1)/1 var(--body);color:var(--muted);margin:0 0 40px;padding-top:14px;border-top:1px solid var(--border);max-width:420px}
+h2{font:500 var(--t-1)/1 var(--body);color:var(--accent);transition:color .8s var(--ease),border-color .8s var(--ease);margin:0 0 40px;padding-top:14px;border-top:1px solid var(--border);max-width:420px}
 h3{font:500 var(--t3)/1.05 var(--display);letter-spacing:-.015em;margin:0 0 12px}
 .role{color:var(--muted);margin:0 0 26px}
 .role time{display:block;color:var(--faint);font-size:15px}
@@ -90,7 +90,7 @@ p{margin:0 0 16px;max-width:36em}
 .caption{position:fixed;z-index:2;right:clamp(22px,4vw,56px);bottom:clamp(20px,4vh,40px);max-width:300px;text-align:right;
   font-size:var(--t-1);line-height:1.55;color:var(--muted);margin:0;transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .caption.out{opacity:0;transform:translateY(6px)}
-.caption b{display:block;font-weight:500;color:var(--fg);font-size:14px}
+.caption b{display:block;font-weight:500;color:var(--accent);font-size:14px;transition:color .8s var(--ease)}
 footer{position:relative;z-index:1;padding:0 clamp(22px,6vw,96px) 64px;color:var(--faint);font-size:var(--t-1)}
 
 html.js main section{transition:opacity .7s var(--ease)}
@@ -135,7 +135,7 @@ html.js section.seen .rv{opacity:1;transform:none}
 <main>
   <section class="hero" data-scene="0" id="top">
     <h1>Surya Chandrakasan</h1>
-    <p class="sub">CS @ Cornell · ex-AWS</p>
+    <p class="sub">CS @ Cornell, May 2028 · ex-AWS</p>
     <p class="links">
       <a href="mailto:surya.cks@gmail.com">Email</a>
       <a href="https://github.com/suryacks">GitHub</a>
@@ -283,8 +283,11 @@ scenes[0] = (() => {
   for (let i = 0; i < N; i++) {
     if (i < K) { const a = (i / K) * Math.PI * 2; base.set([Math.cos(a) * R, 0, Math.sin(a) * R], i * 3); core[i] = a; grp[i] = -1; continue; }
     const l = Math.floor(rnd() * L), e = Math.floor(rnd() * E);
-    const phi = (l + 0.5 + (rnd() - 0.5) * 0.62) / L * Math.PI * 2, th = (e + 0.5 + (rnd() - 0.5) * 0.62) / E * Math.PI * 2;
-    const rr = r + gauss() * 0.018;
+    // a third of each expert's points trace its tile outline, so the layer x expert grid reads crisply
+    let u = (rnd() - 0.5) * 0.7, v = (rnd() - 0.5) * 0.7;
+    if (rnd() < 0.34) { if (rnd() < 0.5) u = rnd() < 0.5 ? -0.35 : 0.35; else v = rnd() < 0.5 ? -0.35 : 0.35; }
+    const phi = (l + 0.5 + u) / L * Math.PI * 2, th = (e + 0.5 + v) / E * Math.PI * 2;
+    const rr = r + gauss() * 0.01;
     base.set([(R + rr * Math.cos(th)) * Math.cos(phi), rr * Math.sin(th), (R + rr * Math.cos(th)) * Math.sin(phi)], i * 3);
     nrm.set([Math.cos(th) * Math.cos(phi), Math.sin(th), Math.cos(th) * Math.sin(phi)], i * 3);
     grp[i] = l * E + e;
@@ -329,9 +332,9 @@ scenes[1] = (() => {
   const metros = [[47.6,-122.3],[37.8,-122.4],[34,-118.2],[32.8,-96.8],[41.9,-87.6],[40.7,-74],[33.7,-84.4],[39,-77.5],[43.7,-79.4],[19.4,-99.1],[-23.5,-46.6],[4.7,-74],[-34.6,-58.4],
     [51.5,-0.1],[50.1,8.7],[48.9,2.3],[59.3,18],[40.4,-3.7],[45.5,9.2],[52.2,21],[25.2,55.3],[19,72.8],[28.6,77.2],[12.9,77.6],[1.35,103.8],[-6.2,106.8],[22.3,114.2],[31.2,121.5],[35.7,139.7],[37.6,127],[-33.9,151.2],[-37.8,145],[-26.2,28],[6.5,3.4],[30,31.2]];
   const base = new Float32Array(N * 3), kind = new Uint8Array(N), arcS = new Float32Array(N), arcId = new Uint8Array(N);   // 0 land, 1 site, 2 latitude line, 3 rollout arc
-  const GR = Math.floor(N * 0.05), AR = Math.floor(N * 0.1);
+  const GR = Math.floor(N * 0.05), AR = Math.floor(N * 0.1), HR = Math.floor(N * 0.06);
   // evenly spaced land dots: a Fibonacci sphere, kept where the mask says land (Antarctica skipped)
-  const want = N - S - GR - AR, grid = [];
+  const want = N - S - GR - AR - HR, grid = [];
   const fib = (M) => { const g = []; const ga = Math.PI * (3 - Math.sqrt(5));
     for (let k = 0; k < M; k++) { const yy = 1 - (k + 0.5) / M * 2, lat = Math.asin(yy) * 180 / Math.PI, lon = ((k * ga * 180 / Math.PI) % 360) - 180; if (lat > -58 && land(lat, lon)) g.push([lat, lon]); } return g; };
   let M = Math.round(want / 0.26); for (let it = 0; it < 4; it++) { const g = fib(M); if (Math.abs(g.length - want) < want * 0.02) { grid.push(...g); break; } M = Math.round(M * want / g.length); if (it === 3) grid.push(...fib(M)); }
@@ -345,6 +348,8 @@ scenes[1] = (() => {
       }
     } else if (i < S + GR) {
       kind[i] = 2; const lat = [-60, -30, 0, 30, 60][i % 5]; p = xyz(lat, rnd() * 360 - 180, R * 0.998);
+    } else if (i >= N - HR) {
+      kind[i] = 4; p = new THREE.Vector3().randomDirection().multiplyScalar(R * (1.05 + rnd() * 0.05)).toArray();   // atmosphere
     } else if (i < S + GR + AR) {
       // a great-circle arc from Seattle to a metro, lifted off the surface in proportion to its length
       kind[i] = 3; const a = 1 + Math.floor(rnd() * (metros.length - 1)), u = rnd(); arcId[i] = a; arcS[i] = u;
@@ -372,6 +377,7 @@ scenes[1] = (() => {
         P[o] = X; P[o + 1] = y; P[o + 2] = Z;
         // hide the far side so the continents read as one surface
         const f = (X * cx + y * cy + Z * cz) / R, face = Math.min(1, Math.max(0, (f + 0.05) / 0.3));
+        if (kind[i] === 4) { const rim = 1 - Math.abs(f); I[i] = rim * rim * rim * 0.55; continue; }
         if (kind[i] === 3) { const ph = ((t * 0.35 + arcId[i] * 0.37) % 1.6), pulse = Math.exp(-((arcS[i] - ph) ** 2) * 160); I[i] = (0.05 + pulse * 1.6) * (0.15 + 0.85 * Math.max(face, 0.25)); continue; }
         if (kind[i] === 1) I[i] = ((ang < front ? 1.0 : 0.32) + band * 1.5) * (0.04 + 0.96 * face);
         else if (kind[i] === 0) I[i] = (0.24 + band * 0.3) * (0.03 + 0.97 * face);
@@ -416,30 +422,40 @@ scenes[2] = (() => {
 
 // 3. RL routing: a network of nodes with packets moving between them
 scenes[3] = (() => {
-  const M = 16, nodes = [];
-  for (let n = 0; n < M; n++) { const v = new THREE.Vector3().randomDirection(); nodes.push(new THREE.Vector3(v.x * 2.7, v.y * 1.7, v.z * 2.2)); }
+  const M = 16, nodes = [], tilt = [];
+  for (let n = 0; n < M; n++) { const v = new THREE.Vector3().randomDirection(); nodes.push(new THREE.Vector3(v.x * 2.7, v.y * 1.7, v.z * 2.2)); tilt.push([rnd() * Math.PI, rnd() * Math.PI]); }
   const edges = [];
   nodes.forEach((a, i) => { nodes.map((b, j) => [a.distanceTo(b), j]).sort((p, q) => p[0] - q[0]).slice(1, 3).forEach(([, j]) => { if (!edges.some(([p, q]) => (p === j && q === i))) edges.push([i, j]); }); });
-  const base = new Float32Array(N * 3), kind = new Uint8Array(N), id = new Int32Array(N), s0 = new Float32Array(N);
-  const NN = Math.floor(N * 0.22);
+  const base = new Float32Array(N * 3), kind = new Uint8Array(N), id = new Int32Array(N), s0 = new Float32Array(N), ang = new Float32Array(N), rr = new Float32Array(N);
+  const NN = Math.floor(N * 0.26);
   for (let i = 0; i < N; i++) {
-    if (i < NN) { const n = i % M; id[i] = n; kind[i] = 0; base.set([nodes[n].x + gauss() * 0.08, nodes[n].y + gauss() * 0.08, nodes[n].z + gauss() * 0.08], i * 3); }
-    else { kind[i] = 1; id[i] = Math.floor(rnd() * edges.length); s0[i] = rnd(); base.set([gauss() * 0.012, gauss() * 0.012, gauss() * 0.012], i * 3); }
+    if (i < NN) { kind[i] = i % 7 === 0 ? 2 : 0; id[i] = i % M; ang[i] = rnd() * Math.PI * 2; rr[i] = rnd(); base.set([gauss() * 0.05, gauss() * 0.05, gauss() * 0.05], i * 3); }
+    else {
+      kind[i] = 1; const g = (i - NN) % 13;
+      if (g >= 1 && g <= 4) { id[i] = id[i - g]; s0[i] = s0[i - g]; ang[i] = g; }   // trail behind a packet
+      else { id[i] = Math.floor(rnd() * edges.length); s0[i] = rnd(); ang[i] = 0; }
+      base.set([gauss() * 0.01, gauss() * 0.01, gauss() * 0.01], i * 3);
+    }
   }
   return {
-    caption: ["Routing network", "Packets between nodes; the agent learns where to send them."],
+    caption: ["Routing network", "Each node's ring is its queue; packets move between nodes as the agent routes them."],
     anim(t, dt, P, I) {
       for (let i = 0; i < N; i++) {
-        const o = i * 3;
-        if (kind[i] === 0) {
-          const load = 0.5 + 0.5 * Math.sin(t * 1.3 + id[i] * 1.7), n = nodes[id[i]], sc = 1 + load * 0.6;
-          P[o] = n.x + (base[o] - n.x) * sc; P[o + 1] = n.y + (base[o + 1] - n.y) * sc; P[o + 2] = n.z + (base[o + 2] - n.z) * sc;
-          I[i] = 0.35 + load * 0.7;
+        const o = i * 3, n0 = id[i];
+        if (kind[i] !== 1) {
+          const n = nodes[n0], load = 0.5 + 0.5 * Math.sin(t * 1.1 + n0 * 1.7);
+          if (kind[i] === 2) { P[o] = n.x + base[o]; P[o + 1] = n.y + base[o + 1]; P[o + 2] = n.z + base[o + 2]; I[i] = 0.6 + load * 0.8; continue; }
+          // queue ring: radius and speed grow with load
+          const rad = 0.16 + load * 0.26 * (0.5 + rr[i] * 0.5), a = ang[i] + t * (0.6 + load), [ta, tb] = tilt[n0];
+          let x = Math.cos(a) * rad, y = 0, z = Math.sin(a) * rad;
+          const y1 = y * Math.cos(ta) - z * Math.sin(ta), z1 = y * Math.sin(ta) + z * Math.cos(ta), x2 = x * Math.cos(tb) + z1 * Math.sin(tb), z2 = -x * Math.sin(tb) + z1 * Math.cos(tb);
+          P[o] = n.x + x2; P[o + 1] = n.y + y1; P[o + 2] = n.z + z2; I[i] = 0.25 + load * 0.5;
         } else {
-          const [a, b] = edges[id[i]], pa = nodes[a], pb = nodes[b];
-          const packet = i % 11 === 0, s = packet ? (s0[i] + t * (0.18 + (id[i] % 4) * 0.04)) % 1 : s0[i];
+          const [a, b] = edges[n0], pa = nodes[a], pb = nodes[b];
+          const head = ((i - NN) % 13) === 0, trail = ang[i];
+          const moving = head || trail > 0, s = moving ? ((s0[i] + t * (0.16 + (n0 % 4) * 0.04) - trail * 0.018) % 1 + 1) % 1 : s0[i];
           P[o] = pa.x + (pb.x - pa.x) * s + base[o]; P[o + 1] = pa.y + (pb.y - pa.y) * s + base[o + 1]; P[o + 2] = pa.z + (pb.z - pa.z) * s + base[o + 2];
-          I[i] = packet ? 1.5 : 0.09;
+          I[i] = head ? 1.5 : trail > 0 ? 0.9 - trail * 0.18 : 0.08;
         }
       }
     },
@@ -455,10 +471,13 @@ scenes[4] = (() => {
   for (let i = 0; i < N; i++) {
     const r = rnd();
     if (r < 0.55) { kind[i] = 0; base.set([(rnd() * 2 - 1) * HW, GY + gauss() * 0.012, Z0 + rnd() * RZ], i * 3); }
-    else if (r < 0.72) {
+    else if (r < 0.66) {
       kind[i] = 1; const m = Math.floor(rnd() * 4), lane = marks[m]; let z = Z0 + rnd() * RZ;
       if (m === 1 || m === 2) { const ph = ((z - Z0) % 1.1 + 1.1) % 1.1; if (ph > 0.6) z -= ph - 0.6 + rnd() * 0.6; }   // dashes
       base.set([lane + gauss() * 0.025, GY + 0.01, z], i * 3);
+    } else if (r < 0.74) {
+      kind[i] = 3; const side = rnd() < 0.5 ? -1 : 1, k = Math.floor(rnd() * 5);   // posts along both shoulders
+      base.set([side * (HW + 0.45) + gauss() * 0.02, GY + rnd() * 1.1, Z0 + (k + 0.5) / 5 * RZ + gauss() * 0.02], i * 3);
     } else {
       kind[i] = 2; const [cx, cz] = cars[i % 3], w = 0.85, h = 0.62, d = 1.65;
       const f = Math.floor(rnd() * 5), u = rnd() - 0.5, v = rnd() - 0.5; let x, y, z;
@@ -476,12 +495,12 @@ scenes[4] = (() => {
       const scan = Z1 - ((t * 2.2) % RZ);
       for (let i = 0; i < N; i++) {
         const o = i * 3; let z = base[o + 2], x = base[o];
-        if (kind[i] < 2) z = Z0 + ((((z - Z0) + t * 1.0) % RZ) + RZ) % RZ;
+        if (kind[i] !== 2) z = Z0 + ((((z - Z0) + t * 1.0) % RZ) + RZ) % RZ;
         else z += Math.sin(t * 0.5 + (i % 3) * 2.1) * 0.25;   // traffic drifts a little relative to us
         P[o] = x; P[o + 1] = base[o + 1]; P[o + 2] = z;
         const fade = Math.min(1, (z - Z0) / 1.6) * Math.min(1, (Z1 - z) / 1.0);
         const sweep = Math.exp(-((z - scan) ** 2) * 3);
-        I[i] = fade * ([0.12, 0.75, 0.55][kind[i]] + sweep * (kind[i] === 2 ? 1.1 : 0.5));
+        I[i] = fade * ([0.12, 0.75, 0.55, 0.5][kind[i]] + sweep * (kind[i] === 2 ? 1.1 : 0.5));
       }
     },
   };
@@ -524,21 +543,43 @@ scenes[5] = (() => {
 
 // 6. pios: a 2-bit weight matrix, streamed row by row each token
 scenes[6] = (() => {
-  const cols = Math.round(Math.sqrt(N * 1.55)), rows = Math.ceil(N / cols);
-  const base = new Float32Array(N * 3), lvl = new Uint8Array(N), row = new Int32Array(N);
+  const MN = Math.floor(N * 0.7), CN = Math.floor(N * 0.14);   // matrix, chip, stream
+  const cols = Math.round(Math.sqrt(MN * 1.1)), rows = Math.ceil(MN / cols);
+  const base = new Float32Array(N * 3), lvl = new Uint8Array(N), row = new Int32Array(N), kind = new Uint8Array(N), core = new Int8Array(N);
+  const MX0 = -2.8, MW = 3.0, MD = 3.0, CX = 1.85, CS = 1.65;
   for (let i = 0; i < N; i++) {
-    const c = i % cols, r = Math.floor(i / cols);
-    lvl[i] = Math.floor(hash(c * 12.7 + r * 78.1) * 4); row[i] = r;
-    base.set([(c / (cols - 1) - 0.5) * 4.2, (lvl[i] - 1.5) * 0.16, (r / (rows - 1) - 0.5) * 3.0], i * 3);
+    if (i < MN) {
+      const c = i % cols, r = Math.floor(i / cols);
+      lvl[i] = Math.floor(hash(c * 12.7 + r * 78.1) * 4); row[i] = r; kind[i] = 0;
+      base.set([MX0 + (c / (cols - 1)) * MW, (lvl[i] - 1.5) * 0.14, (r / (rows - 1) - 0.5) * MD], i * 3);
+    } else if (i < MN + CN) {
+      kind[i] = 1; const q = rnd(); let x, z; core[i] = -1;
+      if (q < 0.3) { const e = rnd() * 4, u = (e % 1 - 0.5) * CS; [x, z] = e < 1 ? [u, -CS / 2] : e < 2 ? [CS / 2, u] : e < 3 ? [u, CS / 2] : [-CS / 2, u]; }   // die outline
+      else if (q < 0.45) { const side = Math.floor(rnd() * 4), u = (Math.floor(rnd() * 12) + 0.5) / 12 - 0.5, ext = 0.06 + rnd() * 0.1; [x, z] = side === 0 ? [u * CS, -CS / 2 - ext] : side === 1 ? [CS / 2 + ext, u * CS] : side === 2 ? [u * CS, CS / 2 + ext] : [-CS / 2 - ext, u * CS]; }   // pins
+      else { const k = Math.floor(rnd() * 4); core[i] = k; x = ((k & 1) - 0.5) * CS * 0.46 + (rnd() - 0.5) * CS * 0.36; z = ((k >> 1) - 0.5) * CS * 0.46 + (rnd() - 0.5) * CS * 0.36; }   // four A76 cores
+      base.set([CX + x, -0.05, z], i * 3);
+    } else { kind[i] = 2; lvl[i] = Math.floor(rnd() * 4); row[i] = Math.floor(rnd() * cols); }   // bytes in flight
   }
   return {
-    caption: ["2-bit weight matrix", "Every token streams every row from RAM."],
+    caption: ["2-bit weights into 4 cores", "Every token streams every row from RAM into the CPU, so bandwidth sets the speed."],
     anim(t, dt, P, I) {
-      const head = (t * rows * 0.16) % (rows + 24) - 12;
+      const head = (t * rows * 0.2) % (rows + 24) - 12, hz = (head / (rows - 1) - 0.5) * MD;
       for (let i = 0; i < N; i++) {
-        const o = i * 3, band = Math.exp(-((row[i] - head) ** 2) / 18);
-        P[o] = base[o]; P[o + 1] = base[o + 1] * (1 + band * 2.2) + band * 0.12; P[o + 2] = base[o + 2];
-        I[i] = 0.16 + lvl[i] * 0.12 + band * 1.1;
+        const o = i * 3;
+        if (kind[i] === 0) {
+          const band = Math.exp(-((row[i] - head) ** 2) / 14);
+          P[o] = base[o]; P[o + 1] = base[o + 1] * (1 + band * 2.2) + band * 0.1; P[o + 2] = base[o + 2];
+          I[i] = 0.14 + lvl[i] * 0.11 + band * 1.05;
+        } else if (kind[i] === 1) {
+          P[o] = base[o]; P[o + 1] = base[o + 1]; P[o + 2] = base[o + 2];
+          I[i] = core[i] < 0 ? 0.6 : 0.32 + 0.95 * Math.max(0, Math.sin(t * 6 + core[i] * 1.6)) ** 6;
+        } else {
+          // from the row being read to the chip
+          const sx = MX0 + (row[i] / (cols - 1)) * MW, s = (phase[i] + t * 0.55) % 1, e = s * s * (3 - 2 * s);
+          const tz = (lvl[i] - 1.5) * CS * 0.22;
+          P[o] = sx + (CX - CS * 0.5 - sx) * e; P[o + 1] = 0.25 + Math.sin(s * Math.PI) * 0.35; P[o + 2] = hz + (tz - hz) * e;
+          I[i] = (head > -6 && head < rows + 6 ? 1 : 0) * (0.2 + Math.sin(s * Math.PI) * 0.9);
+        }
       }
     },
   };
@@ -635,8 +676,9 @@ scenes[7] = (() => {
 scenes[8] = (() => {
   const levels = [], base = new Float32Array(N * 3), lv = new Int32Array(N);
   for (let k = 0; k <= 5; k++) { const n = 32 >> k; levels.push(Array.from({ length: n }, (_, j) => new THREE.Vector3(((j + 0.5) / n - 0.5) * 5.4, -1.9 + k * 0.78, 0))); }
-  const NN = Math.floor(N * 0.4);
+  const NN = Math.floor(N * 0.36), BN = Math.floor(N * 0.1), bar = new Float32Array(N);
   for (let i = 0; i < N; i++) {
+    if (i >= N - BN) { const j = i % 32, p = levels[0][j]; lv[i] = -1; bar[i] = rnd(); base.set([p.x + (rnd() - 0.5) * 0.08, -2.55, (rnd() - 0.5) * 0.08], i * 3); continue; }
     if (i < NN) { const k = Math.floor(rnd() * 6), arr = levels[k], p = arr[Math.floor(rnd() * arr.length)]; lv[i] = k; base.set([p.x + gauss() * 0.04, p.y + gauss() * 0.04, gauss() * 0.04], i * 3); }
     else {
       const k = Math.floor(rnd() * 5), j = Math.floor(rnd() * levels[k].length), a = levels[k][j], b = levels[k + 1][j >> 1], s = rnd();
@@ -650,6 +692,10 @@ scenes[8] = (() => {
       const pulse = (t * 1.3) % 7 - 0.5;
       for (let i = 0; i < N; i++) {
         const o = i * 3, k = base[o + 1] / 0.78 + 1.9 / 0.78;
+        if (lv[i] === -1) {   // each lane's value, as a bar that refills every cycle
+          const j = Math.round((base[o] / 5.4 + 0.5) * 32 - 0.5), val = 0.25 + 0.75 * hash(j * 7.3 + Math.floor(t * 1.3 / 7));
+          P[o] = base[o]; P[o + 1] = -2.75 + bar[i] * val * 0.8; P[o + 2] = base[o + 2]; I[i] = 0.4 + (pulse < 0.6 ? 0.8 : 0) * bar[i]; continue;
+        }
         P[o] = base[o]; P[o + 1] = base[o + 1]; P[o + 2] = base[o + 2] + Math.sin(t * 0.6 + base[o]) * 0.08;
         I[i] = (i < NN ? 0.22 : 0.07) + Math.exp(-((k - pulse) ** 2) * 2.5) * 1.1;
       }
@@ -678,29 +724,68 @@ const geo = new THREE.BufferGeometry();
 geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
 geo.setAttribute("aI", new THREE.BufferAttribute(bright, 1));
 geo.setAttribute("aS", new THREE.BufferAttribute(size, 1));
+const tone = new Float32Array(N); for (let i = 0; i < N; i++) tone[i] = rnd();
+geo.setAttribute("aR", new THREE.BufferAttribute(tone, 1));
+// each section has its own palette: two base tones and a hot color for activity; css is the page accent
+const PAL = [
+  { base: [0.30, 0.66, 0.95], alt: [0.55, 0.85, 1.00], hot: [1.00, 0.62, 0.28], css: "oklch(0.76 0.12 232)" },   // MoE: azure, amber
+  { base: [0.22, 0.82, 0.78], alt: [0.40, 0.62, 1.00], hot: [1.00, 0.60, 0.15], css: "oklch(0.8 0.12 185)" },    // AWS: teal, orange
+  { base: [0.62, 0.42, 1.00], alt: [0.95, 0.40, 0.85], hot: [1.00, 0.80, 0.95], css: "oklch(0.72 0.17 300)" },   // diffusion: violet, magenta
+  { base: [0.30, 0.90, 0.55], alt: [0.20, 0.75, 0.85], hot: [1.00, 0.92, 0.35], css: "oklch(0.82 0.16 155)" },   // RL: green, yellow
+  { base: [1.00, 0.36, 0.34], alt: [1.00, 0.62, 0.45], hot: [1.00, 0.95, 0.80], css: "oklch(0.7 0.18 25)" },     // CEV: Cornell red
+  { base: [1.00, 0.76, 0.34], alt: [0.55, 0.80, 1.00], hot: [1.00, 0.45, 0.60], css: "oklch(0.84 0.13 80)" },    // RAG: gold
+  { base: [0.95, 0.32, 0.55], alt: [0.60, 0.95, 0.40], hot: [1.00, 0.95, 0.70], css: "oklch(0.7 0.19 0)" },      // pios: raspberry, lime
+  { base: [0.30, 0.62, 1.00], alt: [0.45, 0.85, 0.95], hot: [0.40, 1.00, 0.50], css: "oklch(0.74 0.14 250)" },   // quadruped: blue, LED green
+  { base: [0.46, 0.85, 0.22], alt: [0.25, 0.80, 0.70], hot: [1.00, 1.00, 0.85], css: "oklch(0.8 0.18 135)" },    // open source: CUDA green
+];
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { uSize: { value: narrow() ? 40 : 30 }, uPR: { value: renderer.getPixelRatio() }, uNear: { value: 10 }, uFar: { value: 16 } },
-  vertexShader: `attribute float aI; attribute float aS; uniform float uSize; uniform float uPR; uniform float uNear; uniform float uFar; varying float vI;
+  uniforms: { uSize: { value: narrow() ? 40 : 30 }, uPR: { value: renderer.getPixelRatio() }, uNear: { value: 10 }, uFar: { value: 16 },
+    uBase: { value: new THREE.Color(...PAL[0].base) }, uAlt: { value: new THREE.Color(...PAL[0].alt) }, uHot: { value: new THREE.Color(...PAL[0].hot) } },
+  vertexShader: `attribute float aI; attribute float aS; attribute float aR; uniform float uSize; uniform float uPR; uniform float uNear; uniform float uFar; varying float vI; varying float vR;
     void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
-      vI = aI * (1.0 - 0.7 * smoothstep(uNear, uFar, -mv.z));   // far points recede
+      vI = aI * (1.0 - 0.7 * smoothstep(uNear, uFar, -mv.z)); vR = aR;   // far points recede
       gl_PointSize = uSize * aS * uPR * (0.55 + min(aI,1.6)*0.35) / -mv.z; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `varying float vI;
+  fragmentShader: `uniform vec3 uBase, uAlt, uHot; varying float vI; varying float vR;
     void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.05, d);
-      vec3 blue = vec3(0.30,0.66,0.95), white = vec3(0.93,0.95,0.97);
-      vec3 c = mix(blue, white, clamp((vI-0.25)*0.9, 0.0, 1.0));
-      float w = clamp((vI - 0.95) * 1.3, 0.0, 0.85);   // activity runs warm; capped so the hue survives bloom
-      vec3 col = mix(c * (0.3 + min(vI, 1.15)), vec3(1.0, 0.6, 0.28) * 1.1, w);
+      vec3 tone = mix(uBase, uAlt, smoothstep(0.45, 0.95, vR));   // two tones per scene
+      vec3 c = mix(tone, vec3(0.95, 0.96, 0.98), clamp((vI - 0.8) * 0.4, 0.0, 0.3));   // stay saturated; only the brightest whiten a little
+      float w = clamp((vI - 0.95) * 1.3, 0.0, 0.85);   // activity takes the scene's hot color; capped so the hue survives bloom
+      vec3 col = mix(c * (0.4 + min(vI, 1.15) * 1.1), uHot * 1.15, w);
       gl_FragColor = vec4(col, a * clamp(0.18 + vI, 0.0, 1.0)); }`,
 });
 const cloud = new THREE.Points(geo, mat);
 const world = new THREE.Group(); world.add(cloud); scene.add(world);
-// a sparse layer of dust around everything, for depth; it drifts on its own and parallaxes as the camera moves
-const DN = narrow() ? 260 : 520, dpos = new Float32Array(DN * 3), dI = new Float32Array(DN), dS = new Float32Array(DN);
-for (let i = 0; i < DN; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(5 + rnd() * 9); dpos.set([v.x, v.y * 0.6, v.z], i * 3); dI[i] = 0.06 + rnd() * 0.12; dS[i] = 0.4 + rnd() * 0.7; }
+// a field of drifting particles across the whole page, in the palette's colors. near ones parallax faster with scroll,
+// so the page has depth even where the model isn't. motion is in the shader, so it costs nothing per frame
+const DN = narrow() ? 1000 : 2200, dpos = new Float32Array(DN * 3), dcol = new Float32Array(DN * 3), dS = new Float32Array(DN), dP = new Float32Array(DN);
+const pal = [[0.42, 0.72, 0.95, 0.3], [0.9, 0.94, 1.0, 0.14], [1.0, 0.64, 0.32, 0.14], [0.42, 0.88, 0.8, 0.12], [0.75, 0.5, 1.0, 0.1], [1.0, 0.42, 0.6, 0.1], [0.55, 0.95, 0.45, 0.1]];   // azure, ice, amber, teal (rgb, share)
+for (let i = 0; i < DN; i++) {
+  dpos.set([(rnd() * 2 - 1) * 15, (rnd() * 2 - 1) * 9, -11 + rnd() * 17], i * 3);
+  let q = rnd(), c = pal[0]; for (const e of pal) { if (q < e[3]) { c = e; break; } q -= e[3]; }
+  dcol.set([c[0], c[1], c[2]], i * 3); dS[i] = rnd() < 0.04 ? 3 + rnd() * 3 : 0.4 + rnd() ** 3 * 1.4;   // a few large, soft, out-of-focus ones dP[i] = rnd();
+}
 const dgeo = new THREE.BufferGeometry();
-dgeo.setAttribute("position", new THREE.BufferAttribute(dpos, 3)); dgeo.setAttribute("aI", new THREE.BufferAttribute(dI, 1)); dgeo.setAttribute("aS", new THREE.BufferAttribute(dS, 1));
-const dust = new THREE.Points(dgeo, mat); scene.add(dust);
+dgeo.setAttribute("position", new THREE.BufferAttribute(dpos, 3)); dgeo.setAttribute("aC", new THREE.BufferAttribute(dcol, 3));
+dgeo.setAttribute("aS", new THREE.BufferAttribute(dS, 1)); dgeo.setAttribute("aP", new THREE.BufferAttribute(dP, 1));
+const dmat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uT: { value: 0 }, uScroll: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uMove: { value: reduce ? 0 : 1 } },
+  vertexShader: `attribute vec3 aC; attribute float aS; attribute float aP; uniform float uT, uScroll, uPR, uMove; varying vec3 vC; varying float vA;
+    void main(){ vec3 p = position; float near = clamp((p.z + 11.0) / 17.0, 0.0, 1.0);
+      p.x += uMove * sin(uT * (0.05 + aP * 0.08) + aP * 31.0) * (0.4 + aP);
+      p.y += uMove * cos(uT * (0.04 + aP * 0.06) + aP * 17.0) * 0.5;
+      p.y = mod(p.y + uScroll * (0.0015 + 0.006 * near) + 9.0, 18.0) - 9.0;   // scroll parallax, wrapping
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_PointSize = aS * uPR * 46.0 / -mv.z;
+      vA = (0.35 + 0.65 * (0.5 + 0.5 * sin(uT * (0.4 + aP) + aP * 50.0))) * (0.35 + 0.65 * near);   // twinkle; far ones dimmer
+      vA *= aS > 2.5 ? 0.22 : 1.0;
+      vC = aC; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying vec3 vC; varying float vA;
+    void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * a * vA * 0.62, 1.0); }`,
+});
+const dust = new THREE.Points(dgeo, dmat); dust.frustumCulled = false; scene.add(dust);
+const tmpC = new THREE.Color();
 const camLocal = new THREE.Vector3(0, 0, 1);   // camera direction in the cloud's own frame (the globe uses it to hide its far side)
 
 const composer = new EffectComposer(renderer);
@@ -744,6 +829,7 @@ let cur = 0, morphT = 1, time = 0;
 function show(k) {
   if (k === cur) return;
   from.set(pos); cur = k; morphT = 0;
+  document.documentElement.style.setProperty("--accent", PAL[k].css);
   cap.classList.add("out");
   setTimeout(() => { const [h, b] = scenes[k].caption; cap.innerHTML = `<b>${h}</b>${b}`; cap.classList.remove("out"); }, 420);
   navLinks.forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === groupOf(k) ? "true" : "false"));
@@ -790,7 +876,7 @@ scenes[0].anim(0, 0, target, tI, () => {}); pos.set(target); from.set(target);
 
 const clock = new THREE.Clock(), delay = new Float32Array(N), tilt = { x: 0, y: 0 };
 let lastScroll = scrollY, scrollVel = 0, spin = 0, orbit = 0;
-for (let i = 0; i < N; i++) delay[i] = rnd() * 0.3;
+for (let i = 0; i < N; i++) delay[i] = rnd() * 0.2;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   // scrolling turns the model and briefly speeds it up; the cursor tilts it; all of it eases back
@@ -799,22 +885,23 @@ function frame() {
   if (!reduce) {
     // orbiting scenes turn slowly; flat ones sway around a home angle so they never go edge-on.
     // scrolling adds a capped spin that eases back out
-    spin += Math.max(-40, Math.min(40, scrollVel)) * 0.0011; spin *= Math.exp(-dt * 0.9);
     const sc = scenes[cur];
     if (sc.home !== undefined) { const turn = Math.PI * 2, h = Math.round((orbit - sc.home) / turn) * turn + sc.home + Math.sin(time * 0.15) * 0.4; orbit += (h - orbit) * (1 - Math.exp(-dt * 1.1)); }
     else orbit += dt * 0.035;
     const tx = ndc.x < 2 ? -ndc.y * 0.1 : 0, ty = ndc.x < 2 ? ndc.x * 0.16 : 0, e = 1 - Math.exp(-dt * 2.5);
     tilt.x += (tx - tilt.x) * e; tilt.y += (ty - tilt.y) * e;
     world.rotation.set(tilt.x, orbit + spin + tilt.y, 0);
-    dust.rotation.y += dt * 0.012; dust.rotation.x = Math.sin(time * 0.05) * 0.05;
-    camera.position.setLength(camDist * (1 + 0.08 * Math.sin(Math.PI * morphT)));   // the camera breathes out as one shape becomes the next
+    camera.position.setLength(camDist * (1 + 0.05 * Math.sin(Math.PI * morphT)));   // the camera breathes out as one shape becomes the next
   }
+  dmat.uniforms.uT.value = time; dmat.uniforms.uScroll.value = scrollY;
+  { const P0 = PAL[cur], e = 1 - Math.exp(-dt * 3.2), u = mat.uniforms;
+    u.uBase.value.lerp(tmpC.setRGB(...P0.base), e); u.uAlt.value.lerp(tmpC.setRGB(...P0.alt), e); u.uHot.value.lerp(tmpC.setRGB(...P0.hot), e); }
   world.updateMatrixWorld();
   camLocal.copy(camera.position).applyMatrix4(inv.copy(world.matrixWorld).invert()).normalize();
-  time += reduce ? dt * 0.15 : dt * (1 + Math.min(2.5, Math.abs(scrollVel) * 0.05));
+  time += reduce ? dt * 0.15 : dt;
   track();
   scenes[cur].anim(time, dt, target, tI, (n) => { routed += n; say(); });
-  if (morphT < 1) morphT = Math.min(1, morphT + dt / (reduce ? 0.6 : 2.4));
+  if (morphT < 1) morphT = Math.min(1, morphT + dt / (reduce ? 0.5 : 1.15));
 
   // pointer in the cloud's own space
   if (ndc.x < 2) {
@@ -829,7 +916,7 @@ function frame() {
     const o = i * 3;
     let x = target[o], y = target[o + 1], z = target[o + 2], b = tI[i];
     if (morphT < 1) {
-      let k = (morphT - delay[i]) / 0.7; k = k < 0 ? 0 : k > 1 ? 1 : k; k = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;   // ease in-out cubic
+      let k = (morphT - delay[i]) / 0.8; k = k < 0 ? 0 : k > 1 ? 1 : k; k = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;   // ease in-out cubic
       const sw = Math.sin(k * Math.PI) * 0.4;   // swirl a little on the way
       x = from[o] + (x - from[o]) * k + noise[o] * sw * 0.25; y = from[o + 1] + (y - from[o + 1]) * k + noise[o + 1] * sw * 0.25; z = from[o + 2] + (z - from[o + 2]) * k + noise[o + 2] * sw * 0.25;
       b = b * (0.4 + 0.6 * k);
