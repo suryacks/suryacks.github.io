@@ -52,11 +52,13 @@ main a, main form, main p, main h1, main h2, main h3, main table, main li{pointe
 
 .top{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;
   padding:22px clamp(22px,6vw,96px) 30px;font-size:15px;
-  background:linear-gradient(180deg, oklch(0.15 0.012 245 / .92) 0%, oklch(0.15 0.012 245 / .7) 55%, oklch(0.15 0.012 245 / 0) 100%)}
+  background:linear-gradient(180deg, oklch(0.15 0.012 245 / .97) 0%, oklch(0.15 0.012 245 / .86) 55%, oklch(0.15 0.012 245 / 0) 100%)}
 .top .me{font:500 15px var(--display);text-decoration:none;opacity:0;transition:opacity .3s var(--ease)}
 .top .me.show{opacity:1}
 .top nav{display:flex;gap:26px}
-.top nav a{text-decoration:none;color:var(--muted);white-space:nowrap}
+.top nav a{text-decoration:none;color:var(--muted);white-space:nowrap;position:relative;transition:color .3s var(--ease)}
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease),background .8s var(--ease)}
+.top nav a[aria-current="true"]::after{transform:scaleX(1)}
 .top nav a:hover,.top nav a[aria-current="true"]{color:var(--fg)}
 
 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
@@ -87,6 +89,11 @@ p{margin:0 0 16px;max-width:36em}
 
 .contact .mail{font:500 clamp(24px,6.4vw,40.3px)/1.1 var(--display);overflow-wrap:anywhere;letter-spacing:-.015em;display:inline-block;margin:0 0 20px;text-decoration-thickness:2px;text-underline-offset:8px}
 .contact p{color:var(--muted)}
+.rail{position:fixed;z-index:2;left:clamp(10px,1.6vw,26px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:11px;margin:0;padding:0;list-style:none}
+.rail a{display:block;width:10px;height:1px;background:var(--faint);opacity:.55;transition:width .45s var(--ease),opacity .45s var(--ease),background .8s var(--ease);position:relative}
+.rail a::before{content:"";position:absolute;inset:-6px -8px}
+.rail a:hover{opacity:1;width:16px}
+.rail a.on{width:22px;opacity:1;background:var(--accent)}
 .caption{position:fixed;z-index:2;right:clamp(22px,4vw,56px);bottom:clamp(20px,4vh,40px);max-width:300px;text-align:right;
   font-size:var(--t-1);line-height:1.55;color:var(--muted);margin:0;transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .caption.out{opacity:0;transform:translateY(6px)}
@@ -102,11 +109,13 @@ html.js section.seen .rv{opacity:1;transform:none}
 @media(max-width:820px){
   section{max-width:none;min-height:auto;padding:22vh 22px 8vh}
   .hero{max-width:none;min-height:100svh;padding-top:0;padding-bottom:12vh}
-  .veil{background:linear-gradient(180deg, oklch(0.15 0.012 245 / 0) 0%, oklch(0.15 0.012 245 / .15) 38%, oklch(0.15 0.012 245 / .85) 66%)}
+  .veil{background:linear-gradient(180deg, oklch(0.15 0.012 245 / 0) 0%, oklch(0.15 0.012 245 / .35) 30%, oklch(0.15 0.012 245 / .88) 56%)}
+  main h1,main h2,main h3,main p,main th,main td,main li,main .ol a{text-shadow:0 0 14px var(--bg),0 0 4px var(--bg)}
   .top .me{display:none}
   .top nav{gap:14px;font-size:14px}
   .top{padding:14px 22px 26px}
   .caption{display:none}
+  .rail{display:none}
   #scene{pointer-events:none}
   h2{margin-bottom:36px}
 }
@@ -120,6 +129,7 @@ html.js section.seen .rv{opacity:1;transform:none}
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="veil"></div>
+<ol class="rail" id="rail" aria-label="Sections"></ol>
 
 <header class="top">
   <a class="me" href="#top" id="me">Surya Chandrakasan</a>
@@ -418,7 +428,7 @@ scenes[2] = (() => {
   }
   const ss = (a, b, u) => { const k = Math.min(1, Math.max(0, (u - a) / (b - a))); return k * k * (3 - 2 * k); };
   return {
-    caption: ["Coarse to fine, patch by patch", "Whole volume at low resolution, then 8 patches refine in parallel on 8 GPUs and their overlaps are blended."],
+    caption: ["Coarse to fine, patch by patch", "A coarse pass over the whole volume, then 8 GPUs refine a patch each and blend the seams."],
     anim(t, dt, P, I) {
       const T = 12, u = t % T;
       const s0 = ss(0.4, 2.4, u) * (1 - ss(10.9, 12, u));             // noise to coarse
@@ -561,15 +571,15 @@ scenes[5] = (() => {
     else if (i < NP + DP + QP + Math.floor(N * 0.04)) { if (i >= NP + DP + QP) { kind[i] = 4; lay[i] = i % 3; sv[i] = rnd() * Math.PI * 2; continue; } kind[i] = 3; off.set([gauss() * 0.04, gauss() * 0.04, gauss() * 0.04], i * 3); sv[i] = rnd(); }   // the query
     else { kind[i] = 1; ref[i] = Math.floor(rnd() * edges.length); sv[i] = rnd(); off.set([gauss() * 0.006, gauss() * 0.006, gauss() * 0.006], i * 3); }
   }
-  let steps = [], qid = -1, topk = new Set(), litE = new Map(), litN = new Map(), target = [0, 0];
+  let steps = [], qid = -1, topk = new Set(), litE = new Int16Array(edges.length).fill(-1), litN = [0, 1, 2].map((l) => new Int16Array(cnt[l]).fill(-1)), target = [0, 0];
   const plan = (seed) => {
     const a = hash(seed * 3.1) * Math.PI * 2, r = 0.3 + hash(seed * 7.7) * 2.1; target = [Math.cos(a) * r, Math.sin(a) * r];
     const d = (n) => (nodes[n][0] - target[0]) ** 2 + (nodes[n][1] - target[1]) ** 2;
-    steps = [{ kind: "in", n: 0 }]; litE = new Map(); litN = new Map(); litN.set("2:0", 0);
+    steps = [{ kind: "in", n: 0 }]; litE.fill(-1); litN.forEach((v) => v.fill(-1)); litN[2][0] = 0;
     let cur = 0;
     for (let l = 2; l >= 0; l--) {
-      for (;;) { let best = cur; for (const j of adj[l][cur]) if (d(j) < d(best)) best = j; if (best === cur) break; litE.set(eid.get(l + ":" + cur + ":" + best), steps.length); steps.push({ kind: "e", l, a: cur, b: best }); cur = best; litN.set(l + ":" + cur, steps.length); }
-      if (l > 0) { steps.push({ kind: "d", l, n: cur }); litN.set((l - 1) + ":" + cur, steps.length); }
+      for (;;) { let best = cur; for (const j of adj[l][cur]) if (d(j) < d(best)) best = j; if (best === cur) break; litE[eid.get(l + ":" + cur + ":" + best)] = steps.length; steps.push({ kind: "e", l, a: cur, b: best }); cur = best; litN[l][cur] = steps.length; }
+      if (l > 0) { steps.push({ kind: "d", l, n: cur }); litN[l - 1][cur] = steps.length; }
     }
     topk = new Set(Array.from({ length: cnt[0] }, (_, n) => n).sort((p, q) => d(p) - d(q)).slice(0, 7));
   };
@@ -594,16 +604,16 @@ scenes[5] = (() => {
         if (kd === 0) {
           const n = ref[i], l = lay[i], nd = nodes[n];
           P[o] = nd[0] + off[o]; P[o + 1] = YS[l] + off[o + 1]; P[o + 2] = nd[1] + off[o + 2];
-          const at = litN.get(l + ":" + n);
-          let b = l === 0 ? 0.2 : 0.42;
-          if (at !== undefined && prog >= at) b += 1.0 * fade;
+          const at = litN[l][n];
+          let b = l === 0 ? 0.32 : 0.55;
+          if (at >= 0 && prog >= at) b += 1.0 * fade;
           if (l === 0 && topk.has(n) && resU >= 0) { b = 0.4 + 1.5 * Math.min(1, resU * 3) * fade; P[o + 1] += Math.sin(Math.min(1, resU * 2) * Math.PI) * 0.18; }
           I[i] = b;
         } else if (kd === 1) {
           const [l, a, bb] = edges[ref[i]], A = nodes[a], B = nodes[bb], s2 = sv[i];
           P[o] = A[0] + (B[0] - A[0]) * s2 + off[o]; P[o + 1] = YS[l] + off[o + 1]; P[o + 2] = A[1] + (B[1] - A[1]) * s2 + off[o + 2];
-          const at = litE.get(ref[i]); let b = l === 0 ? 0.045 : 0.1;
-          if (at !== undefined && prog >= at) { const from = steps[at].a === a ? s2 : 1 - s2; if (prog - at >= from) b += 1.4 * fade; }
+          const at = litE[ref[i]]; let b = l === 0 ? 0.08 : 0.15;
+          if (at >= 0 && prog >= at) { const from = steps[at].a === a ? s2 : 1 - s2; if (prog - at >= from) b += 1.4 * fade; }
           I[i] = b;
         } else if (kd === 2) {
           const l = lay[i], n = ref[i], A = nodes[n];
@@ -707,9 +717,9 @@ scenes[7] = (() => {
     else { part[i] = 18; box(i, 0.55, 0.62, 0.55, 0.45); }   // obstacle
   }
   const legs = hips.map(() => ({ kx: 0, ky: 0, t1: 0, t2: 0 }));
-  const SPAN = 9, OB = 0.62, DEV = 1.05;
+  const SPAN = 9, OB = 0.72, DEV = 1.2;
   // lateral offset of the planned path: a smooth bump away from the obstacle
-  const path = (x, ox, side) => -side * DEV * Math.exp(-((x - ox) ** 2) / 2.2);
+  const path = (x, ox, side) => -side * DEV * Math.exp(-((x - ox) ** 2) / 4.2);
   return {
     caption: ["Quadruped", "Its stereo camera sees an obstacle, plans a path around it, and steers along it."],
     anim(t, dt, P, I) {
@@ -902,9 +912,9 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2);
   camera.aspect = w / h;
-  camDist = narrow() ? 17 : 11; camera.position.setLength(camDist);
+  camDist = narrow() ? 18 : 11; camera.position.setLength(camDist);
   mat.uniforms.uNear.value = camDist - 0.5; mat.uniforms.uFar.value = camDist + 6;
-  if (!narrow()) camera.setViewOffset(w, h, -w * 0.2, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.16, w, h);
+  if (!narrow()) camera.setViewOffset(w, h, -w * 0.2, 0, w, h); else camera.setViewOffset(w, h, 0, h * 0.2, w, h);
   camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize); resize();
@@ -945,10 +955,16 @@ function track() {
     const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
     if (d < bestD) { bestD = d; best = q; }
   }
-  if (best !== activeSec) { activeSec.classList.remove("active"); best.classList.add("active"); activeSec = best; }
+  if (best !== activeSec) { activeSec.classList.remove("active"); best.classList.add("active"); activeSec = best; railLinks.forEach((a, k) => a.classList.toggle("on", sections[k] === best)); }
   show(+best.dataset.scene);
 }
 sections[0].classList.add("active");
+const rail = document.getElementById("rail"), railLinks = sections.map((q) => {
+  const li = document.createElement("li"), a = document.createElement("a");
+  a.href = "#" + q.id; a.setAttribute("aria-label", (q.querySelector("h1, h3, h2")?.textContent || q.id).trim());
+  li.append(a); rail.append(li); return a;
+});
+railLinks[0].classList.add("on");
 // stagger: heading, role, copy, then each figure row; numbers count up once
 sections.forEach((sec) => {
   if (sec.classList.contains("hero")) return;
@@ -973,10 +989,15 @@ const say = () => {};
 scenes[0].anim(0, 0, target, tI, () => {}); pos.set(target); from.set(target);
 
 const clock = new THREE.Clock(), delay = new Float32Array(N), tilt = { x: 0, y: 0 };
+const perf = { n: 0, sum: 0 };
 let lastScroll = scrollY, scrollVel = 0, spin = 0, orbit = 0;
 for (let i = 0; i < N; i++) delay[i] = rnd() * 0.2;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (perf.n < 120 && document.visibilityState === "visible") { perf.n++; perf.sum += dt;
+    if (perf.n === 120 && perf.sum / 120 > 1 / 42 && renderer.getPixelRatio() > 1) {
+      renderer.setPixelRatio(1); mat.uniforms.uPR.value = 1; dmat.uniforms.uPR.value = 1; resize();
+    } }
   // scrolling turns the model and briefly speeds it up; the cursor tilts it; all of it eases back
   const sy = scrollY, dy0 = sy - lastScroll; lastScroll = sy;
   scrollVel += (dy0 - scrollVel) * (1 - Math.exp(-dt * 10));
