@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pios: a 26B model on a Raspberry Pi 5, no Linux · Surya Chandrakasan</title>
+<meta name="description" content="How pios runs Inkling 2 Mini, a 26.4B-parameter mixture-of-experts model, on a Raspberry Pi 5 with no operating system: a 2-bit codebook format, NEON kernels, and the bandwidth budget.">
+<meta name="theme-color" content="#0B0E13">
+<meta property="og:title" content="pios: a 26B model on a Raspberry Pi 5, no Linux">
+<meta property="og:description" content="A bare-metal Rust unikernel, a 2-bit codebook format and NEON kernels that fit a 26.4B-parameter model into 8 GB.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://suryacks.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
+<style>
+/* same tokens as the home page (see DESIGN.md); the accent is the pios section's raspberry */
+:root{
+  --bg:oklch(0.15 0.012 245); --surface:oklch(0.19 0.014 245); --fg:oklch(0.95 0.006 245);
+  --muted:oklch(0.72 0.02 245); --faint:oklch(0.6 0.02 245); --border:oklch(0.27 0.016 245);
+  --accent:oklch(0.72 0.17 0); --accent2:oklch(0.86 0.15 130);
+  --display:"General Sans",ui-sans-serif,sans-serif; --body:"Switzer",ui-sans-serif,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --t-1:13px; --t0:17px; --t1:22.7px; --t2:30.2px; --t3:clamp(34px,5vw,48px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);background:var(--bg);font:400 var(--t0)/1.7 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklch, var(--accent) 60%, var(--faint));text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{text-decoration-color:var(--fg)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;padding:20px clamp(22px,6vw,96px) 24px;font-size:15px;
+  background:linear-gradient(180deg, oklch(0.15 0.012 245 / .97) 0%, oklch(0.15 0.012 245 / .86) 60%, oklch(0.15 0.012 245 / 0) 100%)}
+.top a{text-decoration:none;color:var(--muted)} .top a:hover{color:var(--fg)}
+.top .me{font:500 15px var(--display);color:var(--fg)}
+article{max-width:700px;margin:0 auto;padding:9vh 22px 10vh}
+.kicker{font:500 var(--t-1)/1 var(--body);color:var(--accent);margin:0 0 22px;letter-spacing:.01em}
+h1{font:500 var(--t3)/1.08 var(--display);letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
+.lede{font-size:var(--t1);line-height:1.5;color:var(--muted);margin:0 0 44px;text-wrap:pretty}
+h2{font:500 var(--t2)/1.15 var(--display);letter-spacing:-.015em;margin:72px 0 18px}
+p{margin:0 0 20px;text-wrap:pretty}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:0 0 8px}
+.figs div{padding:18px 0 16px}
+.figs div+div{padding-left:18px;border-left:1px solid var(--border)}
+.figs b{display:block;font:500 var(--t1)/1.1 var(--display);font-variant-numeric:tabular-nums}
+.figs span{font-size:var(--t-1);color:var(--faint);line-height:1.4;display:block;margin-top:6px}
+code{font:14.5px/1 var(--mono);background:var(--surface);padding:2px 6px;border-radius:4px;color:var(--fg)}
+.note{font-size:15px;color:var(--faint)}
+table{width:100%;border-collapse:collapse;margin:8px 0 26px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 0;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-weight:400;color:var(--muted)} td{text-align:right;white-space:nowrap;padding-left:16px}
+thead th{font-size:var(--t-1);color:var(--faint);border-bottom-color:var(--border)} thead th+th{text-align:right}
+figure{margin:28px 0 30px}
+figcaption{font-size:var(--t-1);color:var(--faint);margin-top:10px;line-height:1.5}
+svg text{font-family:var(--body)}
+ul{padding-left:20px;margin:0 0 20px} li{margin:0 0 8px} li::marker{color:var(--accent)}
+.layout{font:13.5px/1.55 var(--mono);color:var(--muted);background:var(--surface);border-radius:8px;padding:16px 18px;overflow-x:auto;margin:6px 0 24px;white-space:pre}
+.layout b{color:var(--accent);font-weight:400}
+footer{max-width:700px;margin:0 auto;padding:0 22px 64px;color:var(--faint);font-size:var(--t-1);display:flex;justify-content:space-between}
+@media(max-width:620px){.figs{grid-template-columns:repeat(2,1fr)}.figs div:nth-child(3){padding-left:0;border-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--border)}}
+</style>
+</head>
+<body>
+<header class="top"><a class="me" href="./">Surya Chandrakasan</a><a href="./#projects">Back to projects</a></header>
+
+<article>
+  <p class="kicker">Project write-up</p>
+  <h1>pios: a 26B model on a Raspberry Pi 5, with no Linux</h1>
+  <p class="lede">pios is a bare-metal Rust unikernel. It boots straight onto the Pi&nbsp;5's four Cortex-A76 cores and runs Inkling&nbsp;2&nbsp;Mini, a 26.4B-parameter mixture-of-experts model, entirely in the board's 8&nbsp;GB of RAM, then answers questions over Wi-Fi.</p>
+
+  <div class="figs">
+    <div><b>27.8 → 7.78 GB</b><span>model image, fits in 8 GB</span></div>
+    <div><b>2.16 → 2.6</b><span>tokens per second, decode</span></div>
+    <div><b>Token for token</b><span>greedy output matches llama.cpp</span></div>
+    <div><b>89 KB</b><span>kernel image, boots in under 1 s</span></div>
+  </div>
+
+  <h2>Why no operating system</h2>
+  <p>On a board this small, everything Linux keeps for itself is memory the model can't use. pios is a unikernel: one program, the inference engine, linked straight into the kernel. There are no processes, no system calls and no shell. Every core and nearly all of the RAM go to the model.</p>
+  <p>The cost is that everything else has to be built too: boot, exception handling, the MMU, a multicore job pool, and drivers for the SD card and the Wi-Fi chip. The OS layer was built with AI assistance; the engine, the quantization format and the kernels are the core of the project.</p>
+
+  <h2>The budget is memory bandwidth</h2>
+  <p>Generating one token reads every active weight once. For Inkling&nbsp;2&nbsp;Mini that is about 1.56&nbsp;GB per token, and the Pi&nbsp;5 reads memory at about 6.9&nbsp;GB/s across four cores (pios measured 6,954&nbsp;MB/s; Linux on the same board, 6,870). That sets a ceiling of roughly 4.4 tokens per second before any arithmetic happens, so the project is mostly about two things: making the weights smaller, and making sure the cores are never the bottleneck.</p>
+
+  <figure>
+    <svg viewBox="0 0 660 190" role="img" aria-label="Decode speed: 2.16, 2.4 and 2.6 tokens per second, against a bandwidth ceiling of about 4.4">
+      <line x1="150" y1="18" x2="150" y2="160" stroke="oklch(0.27 0.016 245)"/>
+      <g font-size="13" fill="oklch(0.72 0.02 245)">
+        <text x="140" y="52" text-anchor="end">First run</text>
+        <text x="140" y="94" text-anchor="end">Integer IQ2 kernels</text>
+        <text x="140" y="136" text-anchor="end">Q2C256 gate/up</text>
+      </g>
+      <g fill="oklch(0.72 0.17 0)">
+        <rect x="151" y="38" width="245" height="20" rx="2" opacity=".55"/>
+        <rect x="151" y="80" width="272" height="20" rx="2" opacity=".75"/>
+        <rect x="151" y="122" width="295" height="20" rx="2"/>
+      </g>
+      <g font-size="13" fill="oklch(0.95 0.006 245)" font-weight="500">
+        <text x="404" y="53">2.16</text><text x="431" y="95">2.4</text><text x="454" y="137">2.6</text>
+      </g>
+      <line x1="649" y1="18" x2="649" y2="160" stroke="oklch(0.86 0.15 130)" stroke-dasharray="3 4"/>
+      <text x="645" y="178" font-size="12" text-anchor="end" fill="oklch(0.6 0.02 245)">bandwidth ceiling ≈ 4.4 tok/s</text>
+    </svg>
+    <figcaption>Decode speed on the Pi&nbsp;5, tokens per second. The dashed line is the ceiling set by reading about 1.56&nbsp;GB of weights per token at 6.9&nbsp;GB/s.</figcaption>
+  </figure>
+
+  <h2>Fitting the model: Q2C, a 2-bit codebook format</h2>
+  <p>The expert matrices in Inkling are 1,152 weights wide, which is 9&nbsp;×&nbsp;128. llama.cpp's 2-bit formats work in blocks of 256, so they can't hold those rows. pios adds its own format, Q2C: 128 weights in 38 bytes, or 2.375 bits per weight.</p>
+  <div class="layout">one Q2C block, 128 weights, 38 bytes
+<b>f16</b> scale d  ·  <b>4 × int8</b> levels c[0..3]  ·  <b>32 bytes</b> of 2-bit indices
+weight = d × c[index]</div>
+  <p>Each block's four levels come from a weighted 1-D k-means, where each weight counts by how much it matters to the model's output. The levels are then rounded to int8 under one f16 scale, and every weight is reassigned to its nearest rounded level. The indices are stored in planar order, so one shift and mask yields 32 consecutive indices. One NEON <code>TBL</code> instruction then maps 16 indices to their int8 levels, ready for the <code>SDOT</code> dot-product instruction.</p>
+  <p>The whole model comes out as a 7.78&nbsp;GB image, with a perplexity of 9.66. A wider variant, Q2C256 (2.19 bits, one scale shared across 256 weights), on the gate and up projections of the looped layers brings decode to 2.6 tokens per second at a perplexity of 10.06. I also tried ternary weights {−a,&nbsp;0,&nbsp;+a} with the same kernels: perplexity 10.37, so the extra levels earn their bits.</p>
+
+  <table>
+    <thead><tr><th>Format</th><th>Bits per weight</th><th>Perplexity</th></tr></thead>
+    <tbody>
+      <tr><th>Q2C (whole model, 7.78 GB)</th><td>2.375</td><td>9.66</td></tr>
+      <tr><th>Q2C256 on looped-layer gate/up</th><td>2.19</td><td>10.06</td></tr>
+      <tr><th>Ternary {−a, 0, +a}, stored as Q2C</th><td>2.375</td><td>10.37</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Keeping the cores off the critical path</h2>
+  <ul>
+    <li><b>Turn the MMU on first.</b> With caches off and strict alignment on, a weight block took 51 cycles. With the MMU on and strict-align dropped, it takes 5.</li>
+    <li><b>Integer sums over whole blocks.</b> The IQ2 kernels sum each 256-weight block in integers against per-256 activation scales: 13 → 10 cycles per 32 weights, and 5.5 → 6.8&nbsp;GB/s of effective weight bandwidth.</li>
+    <li><b>No idle cores.</b> Cores pull work from a shared counter instead of taking fixed quarters. Independent matrix-vector products run as one parallel job, so each layer stage waits once instead of once per matrix.</li>
+    <li><b>Batched prompts.</b> During prompt processing each weight row is decoded to int8 once and used for every token in the batch, and each expert runs once for all of its tokens.</li>
+    <li><b>Clocks within the power budget.</b> On the board's 3&nbsp;A supply, clocks above 2.0&nbsp;GHz brown out, so prompts run at 1.8&nbsp;GHz and decoding at 2.0, or 1.8 with the radio on.</li>
+  </ul>
+
+  <h2>Proving it's right</h2>
+  <p>A fast wrong answer is worthless, so every layer is checked against a reference:</p>
+  <ul>
+    <li>The forward pass was written from llama.cpp's Inkling implementation and checked number for number. Greedy output matches llama.cpp token for token.</li>
+    <li>The tokenizer's byte-level BPE matches llama.cpp on 40 test cases, including its pre-tokenizer's Unicode classes.</li>
+    <li>The no_std math functions (exp, ln, tanh, sigmoid, sqrt) are within 2 ulps of the C library, and the f16 decoder passes an exhaustive round-trip test.</li>
+    <li>The perplexity harness agrees with llama.cpp's to within 0.002 (8.4172 vs 8.4185), so the quantization numbers above are comparable.</li>
+    <li>Every NEON kernel is checked against a portable scalar version.</li>
+  </ul>
+
+  <h2>The machine around it</h2>
+  <p>The 7.78&nbsp;GB model is read off the SD card by DMA, using the file's on-disk extents, into scattered runs of RAM that the MMU stitches into one virtual range. For Wi-Fi, pios brings up the Pi's CYW43455 chip over SDIO itself. That chip's firmware has no WPA2 supplicant, so pios runs the four-way handshake with its own SHA-1, HMAC, PBKDF2 and AES key unwrap, all tested against the standard test vectors. On top of that, smoltcp provides TCP, and a small chat server streams answers to a web page as they're generated.</p>
+  <p>Debugging had no screen and no serial cable. pios logs to a region of RAM that Linux, booted on the same SD card with <code>mem=7680M</code>, never touches. A watchdog reset hands the board back to Linux, which reads the log through <code>/dev/mem</code>. One script deploys, boots, and prints the log in about 90 seconds.</p>
+
+  <h2>Next</h2>
+  <p>The board also carries a Coral Edge TPU on PCIe. The plan is a driver and runtime for it, so prompt processing can move off the CPU cores.</p>
+</article>
+
+<footer><a href="./#projects">Back to projects</a><span>Ithaca, NY</span></footer>
+</body>
+</html>
