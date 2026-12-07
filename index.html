@@ -235,6 +235,18 @@ html.js section.seen .rv{opacity:1;transform:none}
     <p class="proof"><a href="pios.html">Write-up: how it fits and how fast it runs</a></p>
   </section>
 
+  <section data-scene="9" id="moe">
+    <h3>Expert load balancing in vLLM</h3>
+    <p class="role">CS 5470 final project, team of four <time>Nov to Dec 2026</time></p>
+    <p>Performance analysis of fused MoE kernels in vLLM, serving Qwen3-30B-A3B on four A100s on Perlmutter. As a group we instrumented expert routing to account for every token on every GPU, measured per-layer load imbalance, and tested EPLB, a custom token all-to-all, CUDA Graphs and chunked prefill. EPLB evened out expert load but made decoding about 10% slower.</p>
+    <table class="spec"><tbody>
+      <tr><th>Per-layer GPU imbalance, median</th><td>1.37 → 1.25</td></tr>
+      <tr><th>Expert assignments sent to another GPU</th><td>75%</td></tr>
+      <tr><th>Tokens reconciled across GPUs</th><td>182,910 of 182,910</td></tr>
+      <tr><th>Decode time per token with EPLB</th><td>+10%</td></tr>
+    </tbody></table>
+  </section>
+
   <section data-scene="7" id="quadruped">
     <h3>Autonomous quadruped</h3>
     <p class="role">Designed, printed and wired from scratch</p>
@@ -824,6 +836,73 @@ scenes[8] = (() => {
   };
 })();
 
+// 9. CS 5470: 128 experts spread over 4 GPUs. a few hot experts overload one GPU in each layer;
+// EPLB measures the load and reshuffles experts so every GPU gets about the same work
+scenes[9] = (() => {
+  const G = 4, E = 128, PER = 32, GX = [-2.4, -0.8, 0.8, 2.4], GY = -1.25;
+  const TN = Math.floor(N * 0.825), FN = Math.floor(N * 0.07), BN = Math.floor(N * 0.07);   // towers, GPU frames, load bars, rest tokens
+  const kind = new Uint8Array(N), ref = new Int32Array(N), u = new Float32Array(N), jit = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    jit.set([gauss() * 0.018, 0, gauss() * 0.018], i * 3); u[i] = rnd();
+    if (i < TN) { kind[i] = 0; ref[i] = i % E; }
+    else if (i < TN + FN) { kind[i] = 1; ref[i] = i % G; }
+    else if (i < TN + FN + BN) { kind[i] = 2; ref[i] = i % G; }
+    else { kind[i] = 3; ref[i] = i % G; }
+  }
+  const slotPos = (g, k) => [GX[g] + ((k % 8) / 7 - 0.5) * 1.2, ((Math.floor(k / 8)) / 3 - 0.5) * 0.62];
+  const load = new Float32Array(E), A = [], B = [], gA = new Float32Array(G), gB = new Float32Array(G), dest = new Int32Array(N);
+  let cyc = -1;
+  const plan = (c) => {
+    let sum = 0;
+    for (let e = 0; e < E; e++) { const h = hash(e * 12.9 + c * 78.2 + 1.3); load[e] = -Math.log(1 - h * 0.98) * 0.6 + 0.2; }
+    for (let k = 0; k < 5; k++) { const e = Math.floor(hash(c * 3.7 + k * 11.1) * PER) + PER * Math.floor(hash(c * 1.9 + 0.4) * G) ; load[e] += 6 + k; }   // hot experts, mostly on one GPU
+    for (let e = 0; e < E; e++) sum += load[e];
+    for (let e = 0; e < E; e++) load[e] *= E / sum;   // mean 1
+    gA.fill(0); gB.fill(0);
+    for (let e = 0; e < E; e++) { A[e] = [Math.floor(e / PER), e % PER]; gA[A[e][0]] += load[e] / PER; }
+    // EPLB-style placement: heaviest first onto the least loaded GPU with a free slot
+    const order = Array.from({ length: E }, (_, e) => e).sort((p, q) => load[q] - load[p]), used = [0, 0, 0, 0];
+    for (const e of order) { let g = -1; for (let k = 0; k < G; k++) if (used[k] < PER && (g < 0 || gB[k] < gB[g])) g = k; B[e] = [g, used[g]++]; gB[g] += load[e] / PER; }
+    // each token goes to an expert chosen in proportion to load
+    const cdf = new Float32Array(E); let acc = 0; for (let e = 0; e < E; e++) { acc += load[e]; cdf[e] = acc; }
+    for (let i = TN + FN + BN; i < N; i++) { const r = hash(i * 0.731 + c * 5.3) * acc; let lo = 0, hi = E - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cdf[m] < r) lo = m + 1; else hi = m; } dest[i] = lo; }
+  };
+  const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  return {
+    caption: ["Experts across 4 GPUs", "A few hot experts overload one GPU; EPLB reshuffles them so each GPU gets an even share."],
+    home: 0,
+    anim(t, dt, P, I) {
+      const T = 9, c = Math.floor(t / T), x = t % T;
+      if (c !== cyc) { cyc = c; plan(c); }
+      const m = ss(3.6, 4.8, x), grow = ss(0, 0.8, x) * (1 - ss(8.4, 9, x)), moving = m * (1 - m) * 4;
+      let maxA = 0, maxB = 0; for (let g = 0; g < G; g++) { maxA = Math.max(maxA, gA[g]); maxB = Math.max(maxB, gB[g]); }
+      for (let i = 0; i < N; i++) {
+        const o = i * 3, kd = kind[i];
+        if (kd === 0) {
+          const e = ref[i], [ax, az] = slotPos(...A[e]), [bx, bz] = slotPos(...B[e]), h = (0.08 + Math.min(2.4, load[e] * 0.32)) * grow;
+          const lift = moving * 0.5;
+          P[o] = ax + (bx - ax) * m + jit[o]; P[o + 1] = GY + u[i] * h + lift; P[o + 2] = az + (bz - az) * m + jit[o + 2];
+          I[i] = 0.25 + Math.min(1.4, load[e] * 0.09) + moving * 0.4;
+        } else if (kd === 1) {   // GPU outline: a flat board under each group of experts
+          const g = ref[i], q = u[i] * 4, w = 1.42, d = 0.86; let px, pz;
+          if (q < 1) { px = (q - 0.5) * w; pz = -d / 2; } else if (q < 2) { px = w / 2; pz = (q - 1.5) * d; } else if (q < 3) { px = (2.5 - q) * w; pz = d / 2; } else { px = -w / 2; pz = (3.5 - q) * d; }
+          P[o] = GX[g] + px; P[o + 1] = GY - 0.04; P[o + 2] = pz; I[i] = 0.4;
+        } else if (kd === 2) {   // per-GPU load bar in front: its length is the GPU's share of the work
+          const g = ref[i], val = (gA[g] + (gB[g] - gA[g]) * m) * grow, hotg = Math.max(0, (val - 1.08) * 3);
+          P[o] = GX[g] - 0.7 + u[i] * 1.4 * Math.min(1.6, val) / 1.6; P[o + 1] = GY - 0.04; P[o + 2] = 0.68 + jit[o + 2] * 0.5;
+          I[i] = 0.5 + Math.min(1.2, hotg);
+        } else {   // tokens: routed from their own GPU (above it) to the expert's current GPU
+          const e = dest[i], [ex, ez] = slotPos(...(m < 0.5 ? A[e] : B[e])), sg = ref[i];
+          const s = (phase[i] + t * 0.42) % 1, k = s * s * (3 - 2 * s), sx = GX[sg], sy = 0.9;
+          const ty = GY + (0.08 + Math.min(2.4, load[e] * 0.32)) * grow + 0.05;
+          P[o] = sx + (ex - sx) * k; P[o + 1] = sy + (ty - sy) * k + Math.sin(s * Math.PI) * 0.55; P[o + 2] = ez * k + jit[o] * 0.5;
+          I[i] = (1 - moving) * grow * Math.pow(Math.sin(s * Math.PI), 2) * 1.2;
+        }
+      }
+    },
+  };
+})();
+
 // ---------- rendering ----------
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); }
@@ -858,6 +937,7 @@ const PAL = [
   { base: [0.95, 0.32, 0.55], alt: [0.60, 0.95, 0.40], hot: [1.00, 0.95, 0.70], css: "oklch(0.7 0.19 0)" },      // pios: raspberry, lime
   { base: [0.30, 0.62, 1.00], alt: [0.45, 0.85, 0.95], hot: [0.40, 1.00, 0.50], css: "oklch(0.74 0.14 250)" },   // quadruped: blue, LED green
   { base: [0.46, 0.85, 0.22], alt: [0.25, 0.80, 0.70], hot: [1.00, 1.00, 0.85], css: "oklch(0.8 0.18 135)" },    // open source: CUDA green
+  { base: [0.20, 0.85, 0.95], alt: [0.60, 0.55, 1.00], hot: [1.00, 0.42, 0.30], css: "oklch(0.82 0.12 210)" },   // EPLB: cyan, periwinkle, hot red
 ];
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -945,7 +1025,7 @@ canvas.addEventListener("pointerup", () => { if (performance.now() - downAt < 22
 const sections = [...document.querySelectorAll("section[data-scene]")];
 const cap = document.getElementById("caption"), me = document.getElementById("me");
 const navLinks = [...document.querySelectorAll("#nav a[href^='#']")];
-const groupOf = (k) => (k >= 1 && k <= 5 ? "#work" : k >= 6 && k <= 7 ? "#projects" : k === 8 ? "#oss" : "");
+const groupOf = (k) => (k >= 1 && k <= 5 ? "#work" : (k >= 6 && k <= 7) || k === 9 ? "#projects" : k === 8 ? "#oss" : "");
 let cur = 0, morphT = 1, time = 0;
 function show(k) {
   if (k === cur) return;
