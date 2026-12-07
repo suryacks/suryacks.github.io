@@ -237,7 +237,7 @@ html.js section.seen .rv{opacity:1;transform:none}
 
   <section data-scene="9" id="moe">
     <h3>Expert load balancing in vLLM</h3>
-    <p class="role">CS 5470 final project, team of four <time>Nov to Dec 2026</time></p>
+    <p class="role">Group project, Cornell <time>Nov to Dec 2026</time></p>
     <p>Performance analysis of fused MoE kernels in vLLM, serving Qwen3-30B-A3B on four A100s on Perlmutter. As a group we instrumented expert routing to account for every token on every GPU, measured per-layer load imbalance, and tested EPLB, a custom token all-to-all, CUDA Graphs and chunked prefill. EPLB evened out expert load but made decoding about 10% slower.</p>
     <table class="spec"><tbody>
       <tr><th>Per-layer GPU imbalance, median</th><td>1.37 → 1.25</td></tr>
