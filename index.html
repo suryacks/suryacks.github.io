@@ -250,12 +250,11 @@ html.js section.seen .rv{opacity:1;transform:none}
   <section data-scene="10" id="dreamzero">
     <h3>A 14B robot world model on a 12 GB GPU</h3>
     <p class="role">Independent project <time>Dec 2026</time></p>
-    <p>NVIDIA's DreamZero-DROID predicts a robot's camera video and its next joint actions together. NVIDIA runs it on two H100-class GPUs; I run it on one RTX 4070 SUPER. Fused INT8 Triton blocks with weights streamed from host memory, a host-memory KV cache, and fixes for driver stalls under WSL. Scored against 24 real DROID robot episodes, and now distilling its multi-step sampler into one step.</p>
+    <p>NVIDIA's DreamZero-DROID predicts a robot's camera video and its next joint actions together. NVIDIA runs it on two H100-class GPUs; I run it on one RTX 4070 SUPER. Fused INT8 Triton blocks with weights streamed from host memory, a host-memory KV cache, and fixes for driver stalls under WSL. One-step sampling with each call run as a single weight stream brings it to real time. Scored against 24 real DROID robot episodes.</p>
     <table class="spec"><tbody>
       <tr><th>Weights vs GPU memory</th><td>46 GB on 12 GB</td></tr>
       <tr><th>Time per action chunk, default 8 steps</th><td>83 s → 7.3 s</td></tr>
-      <tr><th>Time per chunk, one step, one pass per call</th><td>1.1-1.3 s per 1.6 s of motion</td></tr>
-      <tr><th>Average with session resets</th><td>1.6 s per 1.6 s</td></tr>
+      <tr><th>Time per 1.6 s action chunk, one step</th><td>1.25 s (97% in real time)</td></tr>
       <tr><th>Joint error vs the real robot</th><td>0.12 rad (holding still: 0.17)</td></tr>
     </tbody></table>
   </section>
