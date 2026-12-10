@@ -247,6 +247,18 @@ html.js section.seen .rv{opacity:1;transform:none}
     </tbody></table>
   </section>
 
+  <section data-scene="10" id="dreamzero">
+    <h3>A 14B robot world model on a 12 GB GPU</h3>
+    <p class="role">Independent project <time>Dec 2026</time></p>
+    <p>NVIDIA's DreamZero-DROID predicts a robot's camera video and its next joint actions together. NVIDIA runs it on two H100-class GPUs; I run it on one RTX 4070 SUPER. Fused INT8 Triton blocks with weights streamed from host memory, a host-memory KV cache, and fixes for driver stalls under WSL. Scored against 24 real DROID robot episodes, and now distilling its multi-step sampler into one step.</p>
+    <table class="spec"><tbody>
+      <tr><th>Weights vs GPU memory</th><td>46 GB on 12 GB</td></tr>
+      <tr><th>Time per action chunk, default 8 steps</th><td>83 s → 7.3 s</td></tr>
+      <tr><th>Time per chunk, one step</th><td>2.1 s per 1.6 s of motion</td></tr>
+      <tr><th>Joint error vs the real robot</th><td>0.12 rad (holding still: 0.17)</td></tr>
+    </tbody></table>
+  </section>
+
   <section data-scene="7" id="quadruped">
     <h3>Autonomous quadruped</h3>
     <p class="role">Designed, printed and wired from scratch</p>
@@ -262,11 +274,13 @@ html.js section.seen .rv{opacity:1;transform:none}
     <h2>Open source</h2>
     <ul class="prs">
       <li><a href="https://github.com/luminal-ai/luminal/pull/713">Luminal: fold CUDA reductions across warp lanes, up to 20x faster</a><span>Merged</span></li>
+      <li><a href="https://github.com/qualcomm/GenieX/pull/1726">Qualcomm GenieX: split reasoning when the prompt already opened &lt;think&gt;</a><span>Merged</span></li>
+      <li><a href="https://github.com/unslothai/unsloth-zoo/pull/2749">Unsloth: install llama.cpp converter dependencies into the running interpreter</a><span>Merged</span></li>
+      <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span>Merged</span></li>
       <li><a href="https://github.com/luminal-ai/luminal/pull/718">Luminal: split outer-axis reductions across block slices</a><span>In review</span></li>
       <li><a href="https://github.com/vllm-project/vllm/pull/71897">vLLM: keep Ergo whitespace before tool calls when streaming</a><span>In review</span></li>
       <li><a href="https://github.com/sgl-project/sglang/pull/54607">SGLang: batch-invariant addmm with beta, alpha and broadcast bias</a><span>In review</span></li>
       <li><a href="https://github.com/cactus-compute/cactus/pull/216">Cactus: read 1.5-bit codes at their own stride in the integer GEMV</a><span>In review</span></li>
-      <li><a href="https://github.com/cactus-compute/cactus/pull/212">Cactus: refuse a 32-bit Python before loading a 64-bit engine</a><span>Merged</span></li>
     </ul>
   </section>
   <section data-scene="0" id="contact" class="contact">
@@ -903,6 +917,66 @@ scenes[9] = (() => {
   };
 })();
 
+scenes[10] = (() => {
+  // a 4-joint arm (base yaw, shoulder, elbow, wrist) executes 24-step action chunks; each chunk's planned
+  // end-effector path is drawn ahead of the gripper, re-planned every 1.6 s
+  const BASE = [0, -1.3, 0], SH = 0.95, L2 = 1.25, L3 = 1.15, L4 = 0.42, CH = 1.6, K = 24;
+  const AN = Math.floor(N * 0.52), JN = Math.floor(N * 0.08), GN = Math.floor(N * 0.04), TN = Math.floor(N * 0.12), FN = Math.floor(N * 0.12);
+  const kind = new Uint8Array(N), u = new Float32Array(N), seg = new Uint8Array(N), jit = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    u[i] = rnd(); const g = [gauss(), gauss(), gauss()], l = Math.hypot(...g) || 1;
+    if (i < AN) { kind[i] = 0; seg[i] = i % 4; const r = [0.16, 0.13, 0.11, 0.07][seg[i]] * (0.7 + 0.3 * rnd()); jit.set(g.map((v) => (v / l) * r), i * 3); }
+    else if (i < AN + JN) { kind[i] = 1; seg[i] = i % 5; jit.set(g.map((v) => v * 0.07), i * 3); }
+    else if (i < AN + JN + GN) { kind[i] = 2; seg[i] = i % 2; jit.set(g.map((v) => v * 0.02), i * 3); }
+    else if (i < AN + JN + GN + TN) { kind[i] = 3; seg[i] = i % K; jit.set(g.map((v) => v * 0.045), i * 3); }
+    else if (i < AN + JN + GN + TN + FN) { kind[i] = 4; jit.set([0, gauss() * 0.01, 0], i * 3); }
+    else { kind[i] = 5; jit.set(g.map((v) => v * 0.09), i * 3); }
+  }
+  const q = (t) => [1.0 * Math.sin(0.62 * t), 0.6 + 0.36 * Math.sin(0.95 * t + 1), 1.0 + 0.42 * Math.sin(1.1 * t), 0.85 + 0.32 * Math.sin(1.3 * t + 2)];
+  const fk = (a) => {   // joint positions: base, shoulder, elbow, wrist, tip
+    const [yaw, q1, q2, q3] = a, a1 = q1, a2 = a1 + q2, a3 = a2 + q3, cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const pl = [[0, 0], [0, SH]]; let r = 0, y = SH;
+    for (const [L, an] of [[L2, a1], [L3, a2], [L4, a3]]) { r += L * Math.sin(an); y += L * Math.cos(an); pl.push([r, y]); }
+    return pl.map(([rr, yy]) => [BASE[0] + rr * cy, BASE[1] + yy, BASE[2] + rr * sy]);
+  };
+  const plan = new Float32Array(K * 3); let planC = -1;
+  return {
+    caption: ["Action chunks", "Each model call plans the next 1.6 s of arm motion as 24 joint targets (the lit path); the arm executes them, then the model looks again."],
+    home: 0.4,
+    anim(t, dt, P, I) {
+      const c = Math.floor(t / CH), x = (t % CH) / CH;
+      if (c !== planC) { planC = c; for (let k = 0; k < K; k++) plan.set(fk(q(c * CH + ((k + 1) / K) * CH))[4], k * 3); }
+      const J = fk(q(t)), grip = 0.06 + 0.05 * (0.5 + 0.5 * Math.sin(t * 1.3)), fresh = Math.max(0, 1 - x * 4);
+      const tip = J[4], wr = J[3], ax = [tip[0] - wr[0], tip[1] - wr[1], tip[2] - wr[2]], al = Math.hypot(...ax) || 1, side = [-ax[2] / al, 0, ax[0] / al];
+      for (let i = 0; i < N; i++) {
+        const o = i * 3, kd = kind[i];
+        if (kd === 0) {
+          const a = J[seg[i]], b = J[seg[i] + 1], s = u[i];
+          P[o] = a[0] + (b[0] - a[0]) * s + jit[o]; P[o + 1] = a[1] + (b[1] - a[1]) * s + jit[o + 1]; P[o + 2] = a[2] + (b[2] - a[2]) * s + jit[o + 2];
+          I[i] = 0.55 + 0.25 * u[i];
+        } else if (kd === 1) {
+          const a = J[seg[i]]; P[o] = a[0] + jit[o]; P[o + 1] = a[1] + jit[o + 1]; P[o + 2] = a[2] + jit[o + 2]; I[i] = 0.95;
+        } else if (kd === 2) {   // two fingers, opening and closing
+          const sg = seg[i] ? 1 : -1, s = u[i] * 0.22;
+          P[o] = tip[0] + side[0] * grip * sg + (ax[0] / al) * s + jit[o]; P[o + 1] = tip[1] + (ax[1] / al) * s + jit[o + 1]; P[o + 2] = tip[2] + side[2] * grip * sg + (ax[2] / al) * s + jit[o + 2];
+          I[i] = 0.9;
+        } else if (kd === 3) {   // the planned chunk: 24 waypoints; the ones not yet reached glow
+          const k = seg[i], ahead = (k + 1) / K > x;
+          P[o] = plan[k * 3] + jit[o]; P[o + 1] = plan[k * 3 + 1] + jit[o + 1]; P[o + 2] = plan[k * 3 + 2] + jit[o + 2];
+          I[i] = ahead ? 1.45 + 0.6 * fresh : 0.22;
+        } else if (kd === 4) {   // table: a sparse grid of lines
+          const line = Math.floor(u[i] * 22), along = (i * 0.618) % 1;
+          if (line < 11) { P[o] = -3 + (line / 10) * 6; P[o + 2] = -2.2 + along * 4.4; } else { P[o] = -3 + along * 6; P[o + 2] = -2.2 + ((line - 11) / 10) * 4.4; }
+          P[o + 1] = BASE[1] - 0.02 + jit[o + 1]; I[i] = 0.16;
+        } else {   // base plate
+          const an = u[i] * Math.PI * 2, rr = 0.42 * Math.sqrt((i * 0.377) % 1);
+          P[o] = BASE[0] + Math.cos(an) * rr + jit[o] * 0.3; P[o + 1] = BASE[1] + 0.02 + Math.abs(jit[o + 1]) * 0.3; P[o + 2] = BASE[2] + Math.sin(an) * rr + jit[o + 2] * 0.3; I[i] = 0.5;
+        }
+      }
+    },
+  };
+})();
+
 // ---------- rendering ----------
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); }
@@ -938,6 +1012,7 @@ const PAL = [
   { base: [0.30, 0.62, 1.00], alt: [0.45, 0.85, 0.95], hot: [0.40, 1.00, 0.50], css: "oklch(0.74 0.14 250)" },   // quadruped: blue, LED green
   { base: [0.46, 0.85, 0.22], alt: [0.25, 0.80, 0.70], hot: [1.00, 1.00, 0.85], css: "oklch(0.8 0.18 135)" },    // open source: CUDA green
   { base: [0.20, 0.85, 0.95], alt: [0.60, 0.55, 1.00], hot: [1.00, 0.42, 0.30], css: "oklch(0.82 0.12 210)" },   // EPLB: cyan, periwinkle, hot red
+  { base: [1.00, 0.58, 0.30], alt: [0.95, 0.80, 0.55], hot: [0.45, 1.00, 0.80], css: "oklch(0.78 0.13 55)" },    // DreamZero: copper, sand, mint plan
 ];
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -1025,7 +1100,7 @@ canvas.addEventListener("pointerup", () => { if (performance.now() - downAt < 22
 const sections = [...document.querySelectorAll("section[data-scene]")];
 const cap = document.getElementById("caption"), me = document.getElementById("me");
 const navLinks = [...document.querySelectorAll("#nav a[href^='#']")];
-const groupOf = (k) => (k >= 1 && k <= 5 ? "#work" : (k >= 6 && k <= 7) || k === 9 ? "#projects" : k === 8 ? "#oss" : "");
+const groupOf = (k) => (k >= 1 && k <= 5 ? "#work" : (k >= 6 && k <= 7) || k === 9 || k === 10 ? "#projects" : k === 8 ? "#oss" : "");
 let cur = 0, morphT = 1, time = 0;
 function show(k) {
   if (k === cur) return;
