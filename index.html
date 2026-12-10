@@ -254,7 +254,8 @@ html.js section.seen .rv{opacity:1;transform:none}
     <table class="spec"><tbody>
       <tr><th>Weights vs GPU memory</th><td>46 GB on 12 GB</td></tr>
       <tr><th>Time per action chunk, default 8 steps</th><td>83 s → 7.3 s</td></tr>
-      <tr><th>Time per chunk, one step</th><td>2.1 s per 1.6 s of motion</td></tr>
+      <tr><th>Time per chunk, one step, one pass per call</th><td>1.1-1.3 s per 1.6 s of motion</td></tr>
+      <tr><th>Average with session resets</th><td>1.6 s per 1.6 s</td></tr>
       <tr><th>Joint error vs the real robot</th><td>0.12 rad (holding still: 0.17)</td></tr>
     </tbody></table>
   </section>
