@@ -60,3 +60,4 @@ Passes: distinct display/body pairing, one accent, figures right-aligned in tabu
 - 2026-12-09: DreamZero section (#dreamzero, scene 10, copper/sand palette with a mint planned path, nav group Projects): a 4-joint point-cloud arm executes 24-waypoint action chunks; each 1.6 s chunk's planned end-effector path is lit ahead of the gripper and re-planned. Figures from the dreamzero-4070 repo's results/speed_4070.md and the 24-episode DROID validation; repo is private, so no link. Open source: added merged Qualcomm GenieX #1726 and unsloth-zoo #2749; merged PRs grouped first.
 - 2026-12-10: DreamZero one-step timing updated to the combined-pass result (1.1-1.3 s per chunk, 1.6 s average with session resets).
 - 2026-12-10: DreamZero: real-time result (1.25 s per 1.6 s chunk, 97% within budget); dropped the distillation mention.
+- 2026-12-10: DreamZero: closed-loop MolmoSpaces Pick row (one step 22% vs 5 steps 22%, 50 episodes).
